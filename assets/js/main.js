@@ -559,6 +559,7 @@
       techTitle: current.title,
       techCategory: CAT[current.category] || "",
       techOrg: current.org || "",
+      techInventor: current.inventor || "",
       org: $("fOrg").value.trim(),
       name: $("fName").value.trim(),
       position: $("fPos").value.trim(),
