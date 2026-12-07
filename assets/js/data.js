@@ -23,8 +23,8 @@ window.SITE = {
 
   /* 상담 대상이 아닌 기술(inquiry: true)의 '기술이전 문의' 연락처 (기관 이름에 포함된 단어로 찾음) */
   transferContacts: [
-    { match: "KIST", name: "KIST 전북분원", phone: "063-219-8362" },
-    { match: "전북대", name: "전북대학교 기술비즈니스센터", phone: "063-270-4642" },
+    { match: "KIST", name: "다래전략사업화센터 대전지사", phone: "042-716-7084" },
+    { match: "전북대", name: "다래전략사업화센터 대전지사", phone: "042-716-7084" },
   ],
 
   /* 상담 확정 후 true로 바꾸면 확정 기술이 맨 앞으로 정렬됩니다. */
