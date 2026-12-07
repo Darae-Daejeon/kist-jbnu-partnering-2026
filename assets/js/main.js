@@ -6,11 +6,13 @@
   var CAT = { carbon: "탄소복합소재", battery: "이차전지" };
   var $ = function (id) { return document.getElementById(id); };
 
-  if (SITE.confirmedFirst) {
-    TECHS = TECHS.map(function (t, i) { return { t: t, i: i }; })
-      .sort(function (a, b) { return (b.t.confirmed ? 1 : 0) - (a.t.confirmed ? 1 : 0) || a.i - b.i; })
-      .map(function (x) { return x.t; });
-  }
+  /* 정렬: (확정 기술 먼저) → 기술이전 문의 기술(inquiry)은 맨 뒤 */
+  TECHS = TECHS.map(function (t, i) { return { t: t, i: i }; })
+    .sort(function (a, b) {
+      return (a.t.inquiry ? 1 : 0) - (b.t.inquiry ? 1 : 0) ||
+        (SITE.confirmedFirst ? (b.t.confirmed ? 1 : 0) - (a.t.confirmed ? 1 : 0) : 0) || a.i - b.i;
+    })
+    .map(function (x) { return x.t; });
 
   document.querySelectorAll("[data-notice]").forEach(function (el) { el.textContent = SITE.notice || ""; });
   $("privacyText").textContent = SITE.privacy || "";
@@ -32,9 +34,10 @@
     if (/전북대/.test(org)) return " pill--jbnu";
     return "";
   }
-  function pillsHtml(t) {
+  function pillsHtml(t, onCard) {
     return (t.confirmed ? '<span class="pill pill--confirmed">상담 확정</span>' : "") +
-      '<span class="pill">' + esc(CAT[t.category] || "") + "</span>" +
+      (t.inquiry ? '<span class="pill pill--inquiry">기술이전 문의</span>' : "") +
+      (t.inquiry && onCard ? "" : '<span class="pill">' + esc(CAT[t.category] || "") + "</span>") +   /* 카드에선 칸이 좁아 분야 생략 (구역 제목에 이미 있음) */
       (t.org ? '<span class="pill' + orgClass(t.org) + '">' + esc(t.org) + "</span>" : "");
   }
   /* 핵심키워드: 최대 4개, 한 줄. 폭이 모자라면 CSS가 뒤쪽 키워드를 다음 줄로 넘겨 가림 */
@@ -51,9 +54,9 @@
     var li = document.createElement("li");
     li.dataset.category = z;
     li.innerHTML =
-      '<button class="card" type="button" data-index="' + idx + '" aria-label="' + esc(t.title) + ' 소개자료 보기">' +
+      '<button class="card' + (t.inquiry ? " card--inquiry" : "") + '" type="button" data-index="' + idx + '" aria-label="' + esc(t.title) + ' 소개자료 보기">' +
         '<img class="card__img" src="' + esc(t.image) + '" alt="" decoding="async">' +
-        '<span class="card__pills">' + pillsHtml(t) + "</span>" +
+        '<span class="card__pills">' + pillsHtml(t, true) + "</span>" +
         '<span class="card__band"><span class="card__title">' + esc(t.title) + "</span></span>" +
         tagsHtml(t) +
       "</button>";
@@ -260,6 +263,7 @@
     lastFocus = document.activeElement;
     $("modalPills").innerHTML = pillsHtml(t);
     $("modalTitle").textContent = t.title;
+    $("btnApply").textContent = t.inquiry ? "기술이전 문의하기" : "이 기술 상담 신청하기";
     resetForm();
     setView("viewer");
     document.body.classList.add("is-locked");
@@ -290,6 +294,7 @@
   $("btnDone").addEventListener("click", closeModal);
   $("btnBack").addEventListener("click", function () { setView("viewer"); });
   $("btnApply").addEventListener("click", function () {
+    if (current && current.inquiry) { openInquiry(current); return; }
     if (isClosed()) { openClosed(); return; }
     setView("form");
     $("fTech").value = current.title;
@@ -493,7 +498,7 @@
   /* 기술 선택 목록 (분야별로 묶음) */
   $("fTechSel").innerHTML = '<option value="">상담받을 기술을 선택하세요</option>' +
     ZONES.map(function (z) {
-      var items = TECHS.filter(function (t) { return (t.category === "battery" ? "battery" : "carbon") === z; });
+      var items = TECHS.filter(function (t) { return !t.inquiry && (t.category === "battery" ? "battery" : "carbon") === z; });
       return items.length ? '<optgroup label="' + CAT[z] + '">' + items.map(function (t) {
         return '<option value="' + esc(t.id) + '">' + esc(t.title) + "</option>";
       }).join("") + "</optgroup>" : "";
@@ -550,7 +555,7 @@
     if (form.website.value) return;   /* 스팸 봇 */
     if (applyMode === "any") {
       var sel = $("fTechSel").value;
-      current = TECHS.filter(function (t) { return t.id === sel; })[0];
+      current = TECHS.filter(function (t) { return t.id === sel && !t.inquiry; })[0];
       if (!current) return;
     }
 
@@ -622,7 +627,36 @@
   $("closedPhone").textContent = SITE.contactPhone || "";
   $("closedCall").href = "tel:" + String(SITE.contactPhone || "").replace(/[^0-9+]/g, "");
 
+  /* 같은 안내창을 '기술이전 문의' 용도로도 씀 → 열 때마다 문구를 채움 */
+  var closedText = {
+    title: $("closedTitle").innerHTML,
+    desc: closedModal.querySelector(".closed__desc").innerHTML,
+    sub: closedModal.querySelector(".closed__sub").innerHTML
+  };
+  function fillClosed(title, desc, sub, phone) {
+    $("closedTitle").innerHTML = title;
+    closedModal.querySelector(".closed__desc").innerHTML = desc;
+    var subEl = closedModal.querySelector(".closed__sub");
+    subEl.innerHTML = sub; subEl.hidden = !sub;
+    $("closedPhone").textContent = phone;
+    $("closedCall").href = "tel:" + String(phone).replace(/[^0-9+]/g, "");
+  }
+  function contactFor(t) {
+    var list = SITE.transferContacts || [];
+    for (var i = 0; i < list.length; i++) if (String(t.org || "").indexOf(list[i].match) > -1) return list[i];
+    return { name: "", phone: SITE.contactPhone || "" };
+  }
+  function openInquiry(t) {
+    var c = contactFor(t);
+    fillClosed("기술이전 문의 안내",
+      "이 기술은 이번 상담회의 1:1 상담 대상이 아닙니다.<br>기술이전·협력 문의는 아래 번호로 연락해 주세요.",
+      c.name ? "문의처: " + esc(c.name) : "", c.phone);
+    if (typeof closedModal.showModal === "function") closedModal.showModal(); else closedModal.setAttribute("open", "");
+  }
+
   function openClosed() {
+    fillClosed(closedText.title, closedText.desc, closedText.sub, SITE.contactPhone || "");
+    $("closedDeadline").textContent = SITE.deadlineLabel || "";
     if (typeof closedModal.showModal === "function") closedModal.showModal(); else closedModal.setAttribute("open", "");
     if (modal.open && applyMode === "tech") setView("viewer");
   }
