@@ -102,6 +102,51 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
 .toast--err { background: var(--warn); }
 .loading { padding: 48px; text-align: center; color: var(--sub); }
 
+/* ===== 보기 전용 = 현장 대형 TV 화면 ===== */
+body.tv { background: #0b0f17; color: #fff; overflow: hidden; }
+.tv .bar, .tv .wait { display: none !important; }
+.tv .top { background: transparent; padding: 2.2vh 2.4vw 1.4vh; }
+.tv .top__inner { max-width: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }
+.tv .top__text { grid-column: 2; text-align: center; }
+.tv .top__eyebrow { font-size: clamp(14px, 1.5vh, 22px); color: #78a9ff; margin-bottom: .4vh; }
+.tv .top__title { font-size: clamp(26px, 4vh, 54px); letter-spacing: -.01em; }
+.tv .top__meta { font-size: clamp(13px, 1.5vh, 20px); color: #a8a8a8; margin-top: .6vh; }
+.tv .mode { display: none; }
+.tv .clock { grid-column: 3; justify-self: end; text-align: right; font-variant-numeric: tabular-nums; }
+.clock { display: none; }
+.tv .clock { display: block; }
+.clock b { display: block; font-size: clamp(24px, 4vh, 52px); font-weight: 700; line-height: 1; }
+.clock span { font-size: clamp(12px, 1.3vh, 18px); color: #a8a8a8; }
+.tv .wrap { max-width: none; padding: 0 2.4vw 2vh; }
+.tv .scroller { background: transparent; box-shadow: none; overflow: visible; }
+.board { display: grid; gap: .5vh .4vw; height: var(--board-h, 78vh); grid-template-columns: minmax(90px, 8vw) repeat(var(--tables), minmax(0, 1fr)); grid-template-rows: auto repeat(var(--rows), minmax(0, 1fr)); }
+.b-head { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1vh .6vw; background: #1f2a3d; text-align: center; }
+.b-head b { font-size: clamp(16px, 2.3vh, 32px); white-space: nowrap; }
+.b-head span { font-size: clamp(12px, 1.5vh, 20px); color: #a6c8ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.b-time { display: flex; flex-direction: column; justify-content: center; align-items: center; background: #1f2a3d; font-variant-numeric: tabular-nums; }
+.b-time b { font-size: clamp(18px, calc(var(--fs) * 1.25), 40px); line-height: 1.1; }
+.b-time span { font-size: clamp(11px, calc(var(--fs) * .7), 20px); color: #a8a8a8; }
+.b-cell { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3em; min-width: 0; padding: .6vh .7vw; background: #161d2b; text-align: center; overflow: hidden; }
+.b-cell--empty { background: #111723; }
+.b-cell--empty::before { content: "—"; color: #3a4558; font-size: calc(var(--fs) * 1.1); }
+.b-org { font-size: clamp(15px, calc(var(--fs) * 1.2), 38px); font-weight: 700; line-height: 1.2; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: balance; }
+.b-name { font-size: clamp(12px, calc(var(--fs) * .85), 26px); color: #d0d0d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.b-tech { font-size: clamp(11px, calc(var(--fs) * .78), 24px); color: #78a9ff; font-weight: 600; line-height: 1.3; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: balance; }
+.b-res { font-size: clamp(11px, calc(var(--fs) * .72), 22px); color: #a8a8a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.b-extra { grid-column: 1 / -1; padding: .5vh 1vw; background: #3d2e00; color: #ffd45c; font-size: clamp(12px, 1.4vh, 20px); font-weight: 700; text-align: center; }
+.b-now { background: #0f62fe !important; }
+.b-now .b-tech, .b-now .b-res, .b-now span { color: #e5f0ff; }
+.b-cell.b-nowrow { background: #13244a; box-shadow: inset 0 0 0 2px #0f62fe; }
+.b-cell--empty.b-nowrow { background: #0f1a33; }
+.tv-foot { position: fixed; right: 2.4vw; bottom: .6vh; margin: 0; color: #6f6f6f; font-size: clamp(11px, 1.2vh, 16px); }
+@media (max-width: 899px) { .tv-foot { position: static; text-align: right; margin-top: 8px; } }
+@media (max-width: 899px) {   /* 휴대폰으로 보기 링크를 열었을 때: 가로로 밀어서 보기 */
+  body.tv { overflow: auto; }
+  .tv .top__inner { grid-template-columns: 1fr; } .tv .top__text, .tv .clock { grid-column: 1; justify-self: center; text-align: center; }
+  .tv .scroller { overflow-x: auto; }
+  .board { height: auto; min-width: 900px; grid-template-rows: auto; grid-auto-rows: minmax(110px, auto); --fs: 15px !important; }
+}
+
 @media (max-width: 720px) {
   .top { padding: 16px; } .bar { padding: 12px 16px 8px; } .wrap { padding: 0 16px 32px; }
   .tt thead th:first-child, .tt tbody th { width: 72px; }
@@ -126,12 +171,13 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
 <body>
 <header class="top">
   <div class="top__inner">
-    <div>
+    <div class="top__text">
       <p class="top__eyebrow">KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회</p>
       <h1 class="top__title">1:1 기술상담 시간표</h1>
       <p class="top__meta">2026. 12. 17.(목) · 전북테크비즈센터 2층 다목적실 · 상담 1건 20분 · 테이블 6개</p>
     </div>
     <span class="mode" id="mode">보기 전용</span>
+    <div class="clock" id="clock"><b id="clockTime">--:--</b><span>현재 시각</span></div>
   </div>
 </header>
 
@@ -224,8 +270,56 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
     return bad;
   }
 
+  /* ---------- 보기 전용(TV) 그리기 ---------- */
+  var NOW_Q = (location.search.match(/[?&]now=(\d{1,2}:\d{2})/) || [])[1];   /* ?now=10:25 로 현재 시각 미리보기 */
+  function nowHM() {
+    if (NOW_Q) return NOW_Q;
+    var d = new Date(Date.now() + 9 * 3600e3);   /* 한국 시간 */
+    return ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2);
+  }
+  function isEventDay() { if (NOW_Q) return true; var d = new Date(Date.now() + 9 * 3600e3); return d.getUTCFullYear() === 2026 && d.getUTCMonth() === 11 && d.getUTCDate() === 17; }
+  function renderTV() {
+    var apps = byId();
+    var usedExtra = state.slots.slice(state.baseEnd).some(function (s) { for (var t = 1; t <= state.tables; t++) if (state.cells[s + "|" + t]) return true; return false; });
+    var slots = usedExtra ? state.slots : state.slots.slice(0, state.baseEnd);
+    var hm = nowHM(), nowSlot = null;
+    if (isEventDay()) slots.forEach(function (s, i) { if (hm >= s && hm < (slots[i + 1] || add20(s))) nowSlot = s; });
+    var h = '<div class="board" id="board" style="--tables:' + state.tables + ";--rows:" + (slots.length + (usedExtra ? 1 : 0)) + '">';
+    h += '<div class="b-head"><b>시간</b></div>';
+    for (var t = 1; t <= state.tables; t++) h += '<div class="b-head"><b>테이블 ' + t + "</b>" + (state.labels[t] ? "<span>" + esc(state.labels[t]) + "</span>" : "") + "</div>";
+    slots.forEach(function (s, i) {
+      if (i === state.baseEnd) h += '<div class="b-extra">12:00 이후 추가 상담</div>';
+      var on = s === nowSlot;
+      h += '<div class="b-time' + (on ? " b-now" : "") + '"><b>' + s + "</b><span>~" + (slots[i + 1] || add20(s)) + (on ? " · 상담 중" : "") + "</span></div>";
+      for (var t = 1; t <= state.tables; t++) {
+        var a = apps[state.cells[s + "|" + t]];
+        h += a ? '<div class="b-cell' + (on ? " b-nowrow" : "") + '"><span class="b-org">' + esc(a.org) + '</span><span class="b-name">' + esc(a.name) + " " + esc(a.position) + '</span><span class="b-tech">' + esc(a.techTitle) + '</span><span class="b-res">연구자 ' + esc(a.researcher) + "</span></div>"
+               : '<div class="b-cell b-cell--empty' + (on ? " b-nowrow" : "") + '"></div>';
+      }
+    });
+    h += "</div>";
+    $("grid").className = ""; $("grid").innerHTML = h + '<p class="tv-foot">마지막 갱신 ' + state.updated.slice(11, 16) + "</p>";
+    fitTV();
+  }
+  function fitTV() {
+    var b = document.getElementById("board"); if (!b) return;
+    var top = b.getBoundingClientRect().top + window.scrollY;
+    var hgt = Math.max(320, window.innerHeight - top - Math.max(28, window.innerHeight * 0.035));
+    b.style.setProperty("--board-h", hgt + "px");
+    var rows = +getComputedStyle(b).getPropertyValue("--rows") || 6;
+    var rowH = (hgt - 60) / rows, colW = (b.clientWidth * 0.92) / state.tables;
+    b.style.setProperty("--fs", Math.max(11, Math.min(rowH * 0.16, colW * 0.08)) + "px");   /* 줄 높이·칸 폭에 맞춰 글자 크기 자동 조절 */
+  }
+  function tick() { $("clockTime").textContent = nowHM(); }
+  if (!EDIT) {
+    document.body.classList.add("tv");
+    tick(); setInterval(function () { tick(); if (state) renderTV(); }, 30000);
+    window.addEventListener("resize", function () { if (state) fitTV(); });
+  }
+
   /* ---------- 그리기 ---------- */
   function render() {
+    if (!EDIT) { renderTV(); return; }
     var apps = byId(), place = placeOf(), bad = conflicts();
     var usedExtra = state.slots.slice(state.baseEnd).some(function (s) { for (var t = 1; t <= state.tables; t++) if (state.cells[s + "|" + t]) return true; return false; });
     var extraOpen = showExtra || usedExtra;
@@ -246,7 +340,7 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
         if (a) {
           var w = bad[k];
           h += '<td><button class="cell' + (w ? " cell--warn" : "") + '" type="button" data-k="' + k + '"' + (EDIT ? "" : " tabindex=\"-1\"") + ">" +
-            '<span class="cell__tech"><span class="cell__no">' + esc(a.techId) + '</span><span class="cell__title">' + esc(a.techTitle) + "</span></span>" +
+            '<span class="cell__tech"><span class="cell__title">' + esc(a.techTitle) + "</span></span>" +
             '<span class="cell__res">연구자 ' + esc(a.researcher) + (a.inventor && a.inventor !== a.researcher ? " (" + esc(a.inventor) + " 기술)" : "") + "</span>" +
             (w ? '<span class="cell__warn">' + (w === "r" ? "같은 시간 연구자 겹침" : "같은 시간 신청자 겹침") + "</span>" : "") +
             '<span class="cell__who">' + esc(a.org) + "<small>" + esc(a.name) + " " + esc(a.position) + "</small></span></button></td>";
@@ -268,7 +362,7 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
     $("btnWarn").hidden = !nBad; $("warnN").textContent = nBad;
     $("btnExtra").hidden = usedExtra; $("btnExtra").textContent = extraOpen ? "12시 이후 칸 접기" : "12시 이후 칸 펼치기";
     $("waitList").innerHTML = waiting.length ? '<div class="wait__list">' + waiting.map(function (a) {
-      return '<div class="wait__item"><span class="cell__no">' + esc(a.techId) + "</span> " + esc(a.techTitle) + "<br><b>" + esc(a.org) + "</b> " + esc(a.name) + " " + esc(a.position) + "<br><span style=\"color:var(--sub)\">연구자 " + esc(a.researcher) + "</span></div>";
+      return '<div class="wait__item">' + esc(a.techTitle) + "<br><b>" + esc(a.org) + "</b> " + esc(a.name) + " " + esc(a.position) + "<br><span style=\"color:var(--sub)\">연구자 " + esc(a.researcher) + "</span></div>";
     }).join("") + "</div>" : '<p class="wait__empty">모든 신청이 시간표에 들어가 있습니다.</p>';
     if (current && $("dlg").open) fillDialog();
   }
@@ -284,7 +378,7 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
       var o = apps[state.cells[s + "|" + tt]]; if (o) { busyR[o.researcher] = tt; busyW[o.who] = tt; }
     }
     var list = state.apps.filter(function (a) {
-      return !q || [a.techId, a.techTitle, a.researcher, a.org, a.name].join(" ").toLowerCase().indexOf(q) > -1;
+      return !q || [a.techTitle, a.researcher, a.org, a.name].join(" ").toLowerCase().indexOf(q) > -1;
     });
     function item(a) {
       var notes = [];
@@ -292,7 +386,7 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
       if (busyW[a.who]) notes.push('<span class="opt__note opt__note--warn">이 시간에 신청자가 테이블 ' + busyW[a.who] + "에서 상담 중</span>");
       if (place[a.id] && place[a.id] !== current) { var p = place[a.id].split("|"); notes.push('<span class="opt__note">지금 ' + p[0] + " 테이블 " + p[1] + "에 있음 → 고르면 이 칸으로 옮김</span>"); }
       return '<button class="opt' + (a.id === cur ? " opt--current" : "") + '" type="button" data-id="' + esc(a.id) + '">' +
-        '<span class="opt__top"><span class="cell__no">' + esc(a.techId) + "</span>" + esc(a.techTitle) + "</span>" +
+        '<span class="opt__top">' + esc(a.techTitle) + "</span>" +
         '<span class="opt__who"><b>' + esc(a.org) + "</b> <small>" + esc(a.name) + " " + esc(a.position) + " · 연구자 " + esc(a.researcher) + "</small></span>" + notes.join("") + "</button>";
     }
     var wait = list.filter(function (a) { return !place[a.id]; }), done = list.filter(function (a) { return place[a.id]; });
