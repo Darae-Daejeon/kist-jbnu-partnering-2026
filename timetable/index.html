@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>상담 시간표 · KIST-전북대 공동기술상담회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --ink: #161616; --sub: #525252; --mute: #8d8d8d; --line: #e0e0e0; --bg: #f4f4f4;
+  --primary: #0f62fe; --primary-soft: #edf5ff; --warn: #da1e28; --warn-soft: #fff1f1;
+  --extra: #fff8e1; --kist: #0043ce; --jbnu: #007d79;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif;
+  word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased;
+}
+.top { background: #161616; color: #fff; padding: 20px 24px; }
+.top__inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.top__eyebrow { margin: 0 0 4px; color: #78a9ff; font-size: 13px; font-weight: 700; }
+.top__title { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.3; text-wrap: balance; }
+.top__meta { margin: 6px 0 0; color: #c6c6c6; font-size: 14px; }
+.mode { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; background: #393939; color: #f4f4f4; }
+.mode--edit { background: var(--primary); }
+.bar { max-width: 1440px; margin: 0 auto; padding: 16px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.bar__info { color: var(--sub); font-size: 13px; margin-right: auto; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; background: #fff; color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.chip--warn { background: var(--warn-soft); color: var(--warn); box-shadow: inset 0 0 0 1px #ffd7d9; }
+.chip--wait { background: var(--primary-soft); color: var(--primary); box-shadow: inset 0 0 0 1px #d0e2ff; }
+.chip b { font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px 40px; }
+.scroller { overflow-x: auto; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+table.tt { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1080px; table-layout: fixed; }
+.tt th, .tt td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); vertical-align: top; }
+.tt thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding: 12px 12px 10px; text-align: left; font-size: 14px; }
+.tt thead th:first-child, .tt tbody th { position: sticky; left: 0; z-index: 3; background: #fff; width: 96px; }
+.tt tbody th { z-index: 1; padding: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tt tbody th span { display: block; color: var(--mute); font-size: 12px; font-weight: 500; }
+.th__name { display: block; white-space: nowrap; }
+.th__label { display: block; margin-top: 2px; color: var(--sub); font-size: 12px; font-weight: 500; min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit .tt thead th.tbl { cursor: pointer; }
+.edit .tt thead th.tbl:hover .th__label { color: var(--primary); }
+.edit .th__label:empty::before { content: "구분 이름 넣기 +"; color: var(--mute); }
+
+.tt td { padding: 0; height: 112px; }
+.cell { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; min-height: 112px; padding: 10px 12px; border: 0; background: transparent; font: inherit; text-align: left; color: inherit; }
+.edit .cell { cursor: pointer; }
+.edit .cell:hover { background: #f7f9ff; }
+.cell__tech { display: flex; gap: 6px; align-items: baseline; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.cell__no { flex: none; padding: 1px 6px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; }
+.cell__title { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: pretty; }
+.cell__res { color: var(--sub); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cell__who { margin-top: auto; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.cell__who small { display: block; color: var(--sub); font-size: 12px; font-weight: 500; }
+.cell--empty { color: #c6c6c6; font-size: 13px; justify-content: center; align-items: center; }
+.edit .cell--empty::before { content: "+ 배정"; color: var(--mute); font-weight: 700; }
+.cell--warn { background: var(--warn-soft) !important; box-shadow: inset 3px 0 0 var(--warn); }
+.cell__warn { color: var(--warn); font-size: 11px; font-weight: 700; }
+.cell--hl { background: #e5f6ff !important; box-shadow: inset 3px 0 0 var(--primary); }
+tr.extra-head td { height: auto; padding: 8px 12px; background: var(--extra); color: #8a5a00; font-size: 13px; font-weight: 700; position: sticky; left: 0; }
+tr.extra th, tr.extra td { background: #fffdf5; }
+
+/* 배정 창 */
+dialog { border: 0; padding: 0; width: min(560px, calc(100% - 24px)); max-height: min(720px, calc(100% - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(22,22,22,.5); }
+.dlg { display: flex; flex-direction: column; max-height: inherit; }
+.dlg__head { padding: 18px 20px 12px; border-bottom: 1px solid var(--line); }
+.dlg__title { margin: 0; font-size: 18px; }
+.dlg__sub { margin: 4px 0 0; color: var(--sub); font-size: 13px; }
+.dlg__search { margin-top: 12px; width: 100%; padding: 10px 12px; border: 0; box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: 14px; }
+.dlg__search:focus { outline: 2px solid var(--primary); outline-offset: -2px; }
+.dlg__body { overflow-y: auto; padding: 8px 0; }
+.grp { margin: 10px 20px 4px; color: var(--mute); font-size: 12px; font-weight: 700; }
+.opt { display: block; width: 100%; padding: 10px 20px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.opt:hover { background: var(--primary-soft); }
+.opt__top { display: flex; gap: 6px; align-items: baseline; font-size: 13px; font-weight: 700; }
+.opt__who { font-size: 14px; margin-top: 2px; }
+.opt__who small { color: var(--sub); }
+.opt__note { display: block; margin-top: 2px; font-size: 12px; color: var(--sub); }
+.opt__note--warn { color: var(--warn); font-weight: 700; }
+.opt--current { background: #e5f6ff; }
+.dlg__foot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--line); }
+.btn { padding: 10px 16px; border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--bg); color: var(--ink); }
+.btn--danger { color: var(--warn); }
+.btn--primary { background: var(--primary); color: #fff; }
+
+/* 배정 대기 목록 */
+.wait { margin: 0 0 16px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.wait__head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+.wait__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0; }
+.wait__item { padding: 10px 16px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); font-size: 13px; }
+.wait__item b { font-size: 14px; }
+.wait__empty { padding: 14px 16px; color: var(--sub); font-size: 13px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 16px; background: var(--ink); color: #fff; font-size: 14px; z-index: 50; }
+.toast--err { background: var(--warn); }
+.loading { padding: 48px; text-align: center; color: var(--sub); }
+
+@media (max-width: 720px) {
+  .top { padding: 16px; } .bar { padding: 12px 16px 8px; } .wrap { padding: 0 16px 32px; }
+  .tt thead th:first-child, .tt tbody th { width: 72px; }
+  table.tt { min-width: 960px; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff; }
+  .bar, .wait, .toast, .mode { display: none !important; }
+  .top { background: none; color: #000; padding: 0 0 8px; }
+  .top__eyebrow, .top__meta { color: #333; }
+  .wrap { padding: 0; max-width: none; }
+  .scroller { overflow: visible; box-shadow: none; }
+  table.tt { min-width: 0; font-size: 11px; }
+  .tt th, .tt td { border-color: #999; }
+  .tt td, .cell { height: auto; min-height: 64px; }
+  .cell--empty::before { content: none !important; }
+  tr.extra-head td { background: #eee !important; color: #000; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__inner">
+    <div>
+      <p class="top__eyebrow">KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회</p>
+      <h1 class="top__title">1:1 기술상담 시간표</h1>
+      <p class="top__meta">2026. 12. 17.(목) · 전북테크비즈센터 2층 다목적실 · 상담 1건 20분 · 테이블 6개</p>
+    </div>
+    <span class="mode" id="mode">보기 전용</span>
+  </div>
+</header>
+
+<div class="bar">
+  <span class="bar__info" id="info">불러오는 중…</span>
+  <button class="chip chip--wait" type="button" id="btnWait" hidden>배정 대기 <b id="waitN">0</b>건</button>
+  <button class="chip chip--warn" type="button" id="btnWarn" hidden>겹침 <b id="warnN">0</b>건</button>
+  <button class="chip" type="button" id="btnExtra" hidden></button>
+  <button class="chip" type="button" id="btnReload">새로고침</button>
+  <button class="chip" type="button" onclick="window.print()">인쇄</button>
+</div>
+
+<main class="wrap">
+  <section class="wait" id="wait" hidden>
+    <div class="wait__head"><span>아직 시간표에 없는 신청</span><button class="chip" type="button" id="btnWaitClose">접기</button></div>
+    <div id="waitList"></div>
+  </section>
+  <div class="scroller"><div id="grid" class="loading">시간표를 불러오는 중입니다…</div></div>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <div class="dlg__head">
+      <h2 class="dlg__title" id="dlgTitle"></h2>
+      <p class="dlg__sub" id="dlgSub"></p>
+      <input class="dlg__search" id="dlgSearch" type="search" placeholder="기업명, 이름, 기술, 연구자로 찾기" autocomplete="off">
+    </div>
+    <div class="dlg__body" id="dlgBody"></div>
+    <div class="dlg__foot">
+      <button class="btn btn--danger" type="button" id="dlgClear">이 칸 비우기</button>
+      <button class="btn" type="button" id="dlgClose">닫기</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="../assets/js/data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = (window.SITE || {}).applyEndpoint;
+  var KEY = (location.hash.match(/edit=([^&]+)/) || [])[1] || "";
+  var EDIT = !!KEY;
+  var $ = function (id) { return document.getElementById(id); };
+  var state = null, showExtra = false, busy = false, current = null;
+
+  if (EDIT) {
+    document.body.classList.add("edit");
+    $("mode").textContent = "편집 모드";
+    $("mode").classList.add("mode--edit");
+  }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function add20(s) { var p = s.split(":"), m = +p[0] * 60 + +p[1] + 20; return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
+  function toast(msg, err) {
+    var t = document.createElement("div"); t.className = "toast" + (err ? " toast--err" : ""); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, err ? 4000 : 1800);
+  }
+
+  /* ---------- 서버 ---------- */
+  function load(quiet) {
+    if (busy) return;
+    return fetch(API + "?action=timetable&t=" + Date.now()).then(function (r) { return r.json(); })
+      .then(function (s) { if (!s.ok) throw new Error(s.error || "불러오기 실패"); state = s; render(); })
+      .catch(function (e) { if (!quiet) { $("grid").className = "loading"; $("grid").textContent = "시간표를 불러오지 못했습니다. (" + e.message + ")"; } });
+  }
+  function send(body) {
+    busy = true;
+    body.key = KEY;
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (s) { busy = false; if (!s.ok) throw new Error(s.error || "저장 실패"); state = s; render(); toast("저장했습니다"); })
+      .catch(function (e) { busy = false; toast("저장하지 못했습니다: " + e.message, true); load(true); });
+  }
+
+  /* ---------- 계산 ---------- */
+  function byId() { var m = {}; state.apps.forEach(function (a) { m[a.id] = a; }); return m; }
+  function placeOf() { var m = {}; Object.keys(state.cells).forEach(function (k) { m[state.cells[k]] = k; }); return m; }
+  function conflicts() {   /* 같은 시간에 같은 연구자 또는 같은 신청자가 두 곳 이상 */
+    var bad = {}, apps = byId();
+    state.slots.forEach(function (s) {
+      var seenR = {}, seenW = {};
+      for (var t = 1; t <= state.tables; t++) {
+        var a = apps[state.cells[s + "|" + t]]; if (!a) continue;
+        [["r", a.researcher, seenR], ["w", a.who, seenW]].forEach(function (x) {
+          if (!x[1]) return;
+          if (x[2][x[1]]) { bad[s + "|" + t] = x[0]; bad[x[2][x[1]]] = bad[x[2][x[1]]] || x[0]; } else x[2][x[1]] = s + "|" + t;
+        });
+      }
+    });
+    return bad;
+  }
+
+  /* ---------- 그리기 ---------- */
+  function render() {
+    var apps = byId(), place = placeOf(), bad = conflicts();
+    var usedExtra = state.slots.slice(state.baseEnd).some(function (s) { for (var t = 1; t <= state.tables; t++) if (state.cells[s + "|" + t]) return true; return false; });
+    var extraOpen = showExtra || usedExtra;
+    var h = '<table class="tt"><thead><tr><th scope="col">시간</th>';
+    for (var t = 1; t <= state.tables; t++) {
+      h += '<th scope="col" class="tbl" data-table="' + t + '"><span class="th__name">테이블 ' + t + '</span><span class="th__label">' + esc(state.labels[t] || "") + "</span></th>";
+    }
+    h += "</tr></thead><tbody>";
+    state.slots.forEach(function (s, i) {
+      if (i === state.baseEnd) {
+        if (!extraOpen) return;
+        h += '<tr class="extra-head"><td colspan="' + (state.tables + 1) + '">12:00 이후 · 신청이 많을 때 추가 운영</td></tr>';
+      }
+      if (i >= state.baseEnd && !extraOpen) return;
+      h += '<tr class="' + (i >= state.baseEnd ? "extra" : "") + '"><th scope="row">' + s + "<span>~" + (state.slots[i + 1] || add20(s)) + "</span></th>";
+      for (var t = 1; t <= state.tables; t++) {
+        var k = s + "|" + t, a = apps[state.cells[k]];
+        if (a) {
+          var w = bad[k];
+          h += '<td><button class="cell' + (w ? " cell--warn" : "") + '" type="button" data-k="' + k + '"' + (EDIT ? "" : " tabindex=\"-1\"") + ">" +
+            '<span class="cell__tech"><span class="cell__no">' + esc(a.techId) + '</span><span class="cell__title">' + esc(a.techTitle) + "</span></span>" +
+            '<span class="cell__res">연구자 ' + esc(a.researcher) + (a.inventor && a.inventor !== a.researcher ? " (" + esc(a.inventor) + " 기술)" : "") + "</span>" +
+            (w ? '<span class="cell__warn">' + (w === "r" ? "같은 시간 연구자 겹침" : "같은 시간 신청자 겹침") + "</span>" : "") +
+            '<span class="cell__who">' + esc(a.org) + "<small>" + esc(a.name) + " " + esc(a.position) + "</small></span></button></td>";
+        } else if (state.cells[k]) {
+          h += '<td><button class="cell cell--empty" type="button" data-k="' + k + '">신청 정보 없음</button></td>';
+        } else {
+          h += '<td><button class="cell cell--empty" type="button" data-k="' + k + '"' + (EDIT ? ' aria-label="' + s + ' 테이블 ' + t + ' 배정"' : ' tabindex="-1" aria-label="빈 칸"') + "></button></td>";
+        }
+      }
+      h += "</tr>";
+    });
+    h += "</tbody></table>";
+    $("grid").className = ""; $("grid").innerHTML = h;
+
+    var waiting = state.apps.filter(function (a) { return !place[a.id]; });
+    var nBad = Object.keys(bad).length;
+    $("info").textContent = "신청 " + state.apps.length + "건 · 배정 " + (state.apps.length - waiting.length) + "건 · 마지막 확인 " + state.updated.slice(11, 16);
+    $("btnWait").hidden = !EDIT; $("waitN").textContent = waiting.length;
+    $("btnWarn").hidden = !nBad; $("warnN").textContent = nBad;
+    $("btnExtra").hidden = usedExtra; $("btnExtra").textContent = extraOpen ? "12시 이후 칸 접기" : "12시 이후 칸 펼치기";
+    $("waitList").innerHTML = waiting.length ? '<div class="wait__list">' + waiting.map(function (a) {
+      return '<div class="wait__item"><span class="cell__no">' + esc(a.techId) + "</span> " + esc(a.techTitle) + "<br><b>" + esc(a.org) + "</b> " + esc(a.name) + " " + esc(a.position) + "<br><span style=\"color:var(--sub)\">연구자 " + esc(a.researcher) + "</span></div>";
+    }).join("") + "</div>" : '<p class="wait__empty">모든 신청이 시간표에 들어가 있습니다.</p>';
+    if (current && $("dlg").open) fillDialog();
+  }
+
+  /* ---------- 편집: 칸 배정 ---------- */
+  function fillDialog() {
+    var s = current.split("|")[0], t = current.split("|")[1];
+    var apps = byId(), place = placeOf(), cur = state.cells[current];
+    var q = $("dlgSearch").value.trim().toLowerCase();
+    var busyR = {}, busyW = {};
+    for (var tt = 1; tt <= state.tables; tt++) {
+      if (String(tt) === t) continue;
+      var o = apps[state.cells[s + "|" + tt]]; if (o) { busyR[o.researcher] = tt; busyW[o.who] = tt; }
+    }
+    var list = state.apps.filter(function (a) {
+      return !q || [a.techId, a.techTitle, a.researcher, a.org, a.name].join(" ").toLowerCase().indexOf(q) > -1;
+    });
+    function item(a) {
+      var notes = [];
+      if (busyR[a.researcher]) notes.push('<span class="opt__note opt__note--warn">이 시간에 연구자가 테이블 ' + busyR[a.researcher] + "에서 상담 중</span>");
+      if (busyW[a.who]) notes.push('<span class="opt__note opt__note--warn">이 시간에 신청자가 테이블 ' + busyW[a.who] + "에서 상담 중</span>");
+      if (place[a.id] && place[a.id] !== current) { var p = place[a.id].split("|"); notes.push('<span class="opt__note">지금 ' + p[0] + " 테이블 " + p[1] + "에 있음 → 고르면 이 칸으로 옮김</span>"); }
+      return '<button class="opt' + (a.id === cur ? " opt--current" : "") + '" type="button" data-id="' + esc(a.id) + '">' +
+        '<span class="opt__top"><span class="cell__no">' + esc(a.techId) + "</span>" + esc(a.techTitle) + "</span>" +
+        '<span class="opt__who"><b>' + esc(a.org) + "</b> <small>" + esc(a.name) + " " + esc(a.position) + " · 연구자 " + esc(a.researcher) + "</small></span>" + notes.join("") + "</button>";
+    }
+    var wait = list.filter(function (a) { return !place[a.id]; }), done = list.filter(function (a) { return place[a.id]; });
+    $("dlgBody").innerHTML = (wait.length ? '<p class="grp">배정 대기 ' + wait.length + "건</p>" + wait.map(item).join("") : "") +
+      (done.length ? '<p class="grp">이미 배정됨 ' + done.length + "건 (고르면 이 칸으로 옮김)</p>" + done.map(item).join("") : "") +
+      (!list.length ? '<p class="grp">찾는 신청이 없습니다.</p>' : "");
+    $("dlgClear").hidden = !cur;
+  }
+  function openCell(k) {
+    current = k;
+    var p = k.split("|");
+    $("dlgTitle").textContent = p[0] + "~" + add20(p[0]) + " · 테이블 " + p[1] + (state.labels[p[1]] ? " (" + state.labels[p[1]] + ")" : "");
+    $("dlgSub").textContent = "이 칸에 넣을 상담 신청을 고르세요. 빨간 글씨는 같은 시간에 겹치는 경우입니다.";
+    $("dlgSearch").value = "";
+    fillDialog();
+    $("dlg").showModal();
+  }
+  $("grid").addEventListener("click", function (e) {
+    var th = e.target.closest("th.tbl");
+    if (th && EDIT) {
+      var t = th.dataset.table;
+      var v = prompt("테이블 " + t + " 구분 이름 (예: 이승희 교수팀, 비우면 삭제)", state.labels[t] || "");
+      if (v !== null) send({ action: "tt-label", table: t, label: v.trim() });
+      return;
+    }
+    var c = e.target.closest(".cell");
+    if (c && EDIT) openCell(c.dataset.k);
+  });
+  $("dlgBody").addEventListener("click", function (e) {
+    var o = e.target.closest(".opt"); if (!o) return;
+    var p = current.split("|");
+    $("dlg").close();
+    send({ action: "tt-set", slot: p[0], table: p[1], appId: o.dataset.id });
+  });
+  $("dlgSearch").addEventListener("input", fillDialog);
+  $("dlgClear").addEventListener("click", function () {
+    var p = current.split("|"); $("dlg").close();
+    send({ action: "tt-set", slot: p[0], table: p[1], appId: "" });
+  });
+  $("dlgClose").addEventListener("click", function () { $("dlg").close(); });
+  $("dlg").addEventListener("close", function () { current = null; });
+
+  $("btnWait").addEventListener("click", function () { $("wait").hidden = !$("wait").hidden; });
+  $("btnWaitClose").addEventListener("click", function () { $("wait").hidden = true; });
+  $("btnWarn").addEventListener("click", function () { var el = document.querySelector(".cell--warn"); if (el) el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }); });
+  $("btnExtra").addEventListener("click", function () { showExtra = !showExtra; render(); });
+  $("btnReload").addEventListener("click", function () { load(); });
+
+  load();
+  setInterval(function () { if (!document.hidden && !$("dlg").open) load(true); }, 20000);   /* 다른 사람이 고친 내용 20초마다 반영 */
+})();
+</script>
+</body>
+</html>
