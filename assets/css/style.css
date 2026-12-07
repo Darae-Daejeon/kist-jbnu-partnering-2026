@@ -248,6 +248,9 @@ button, input { font: inherit; color: inherit; }
 .card--inquiry:hover .card__band { background: rgba(70,70,70,.5); }
 .card--inquiry .card__title { color: rgba(255,255,255,.62); }
 .card--inquiry .card__pills { opacity: .55; }
+.card--inquiry .pill,
+.card--inquiry .pill--kist,
+.card--inquiry .pill--jbnu { background: rgba(60,60,60,.85); color: #d6d6d6; box-shadow: none; }
 .card__status {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
   padding: .55em 6cqi;
