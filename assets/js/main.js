@@ -36,7 +36,7 @@
   }
   function pillsHtml(t, onCard) {
     return (t.confirmed ? '<span class="pill pill--confirmed">상담 확정</span>' : "") +
-      (t.inquiry ? '<span class="pill pill--inquiry">기술이전 문의</span>' : "") +
+      (t.inquiry && !onCard ? '<span class="pill pill--inquiry">기술이전 문의</span>' : "") +
       (t.inquiry && onCard ? "" : '<span class="pill">' + esc(CAT[t.category] || "") + "</span>") +   /* 카드에선 칸이 좁아 분야 생략 (구역 제목에 이미 있음) */
       (t.org ? '<span class="pill' + orgClass(t.org) + '">' + esc(t.org) + "</span>" : "");
   }
@@ -58,7 +58,7 @@
         '<img class="card__img" src="' + esc(t.image) + '" alt="" decoding="async">' +
         '<span class="card__pills">' + pillsHtml(t, true) + "</span>" +
         '<span class="card__band"><span class="card__title">' + esc(t.title) + "</span></span>" +
-        tagsHtml(t) +
+        (t.inquiry ? '<span class="card__status">이번 상담 미진행 · 기술이전 문의</span>' : tagsHtml(t)) +
       "</button>";
     zoneList[z].appendChild(li);
   });

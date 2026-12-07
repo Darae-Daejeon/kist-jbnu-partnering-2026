@@ -240,11 +240,22 @@ button, input { font: inherit; color: inherit; }
   letter-spacing: -0.01em;
 }
 .pill--confirmed { background: #fff; color: var(--primary); box-shadow: none; }
-/* 기술이전 문의 기술 (이번 상담 대상 아님): 사진을 흐리게, 상태는 글자 표시로 */
+/* 기술이전 문의 기술 (이번 상담 대상 아님): 완전 흑백 + 어둡게 + 하단 상태 띠 */
 .pill--inquiry { background: rgba(22,22,22,.72); color: #fff; box-shadow: none; }
-.card--inquiry .card__img { filter: grayscale(.85) brightness(.8); }
-.card--inquiry .card__band { background: rgba(0,0,0,.45); }
-.card--inquiry:hover .card__img { filter: grayscale(.4) brightness(.9); }
+.card--inquiry .card__img { filter: grayscale(1) brightness(.45) contrast(.9); }
+.card--inquiry:hover .card__img { transform: none; filter: grayscale(1) brightness(.55) contrast(.9); }
+.card--inquiry .card__band,
+.card--inquiry:hover .card__band { background: rgba(70,70,70,.5); }
+.card--inquiry .card__title { color: rgba(255,255,255,.62); }
+.card--inquiry .card__pills { opacity: .55; }
+.card__status {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: .55em 6cqi;
+  background: #3a3a3a; color: #e0e0e0;
+  font-size: clamp(10px, 5.2cqi, 13px); font-weight: 700; line-height: 1.4;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  word-break: keep-all;
+}
 .modal__pills .pill--inquiry { background: #525252; color: #fff; }
 /* 기관 태그 색 구분 */
 .pill--kist { background: rgba(0, 67, 206, .9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }   /* KIST 전북분원: 파랑 */
