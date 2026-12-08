@@ -158,14 +158,31 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 /* 조정 중(아직 확답 안 받은) 상담 = 노란색 */
 .b-cell.b-cell--pending { background: #ffe27a; }
 .b-cell--pending:not(.b-nowrow) .b-tech { color: #5a4500; }
-@media (max-width: 899px) {   /* 휴대폰으로 보기 링크를 열었을 때: 가로로 밀어서 보기 */
+@media (max-width: 899px) {   /* 휴대폰으로 보기 링크를 열었을 때: 시간대별 카드 목록 */
   body.tv { height: auto; overflow: auto; }
-  .tv .tvhead { flex-direction: column; align-items: flex-start; padding: 20px 16px 16px; }
+  .tv .tvhead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 16px 14px; border-bottom: 2px solid #111; }
   .tvhead__title { flex-direction: column; gap: 4px; }
-  .tvhead__title h1, .tvhead__title p { white-space: normal; }
-  .tv .wrap { padding: 0 16px 24px; }
-  .tv .scroller { overflow-x: auto; }
-  .board { height: auto; min-width: 1080px; grid-template-rows: auto; grid-auto-rows: minmax(120px, auto); --fs: 15px !important; }
+  .tvhead__title h1 { font-size: 26px; white-space: normal; }
+  .tvhead__title p { font-size: 14px; white-space: normal; }
+  .tvhead__clock { font-size: 24px; }
+  .tv .wrap { padding: 0 16px 32px; }
+  .tv .scroller { overflow: visible; height: auto; }
+  .mlist { display: flex; flex-direction: column; gap: 20px; padding-top: 16px; }
+  .mslot h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #555; font-variant-numeric: tabular-nums; }
+  .mslot h3 b { font-size: 22px; font-weight: 800; color: #111; }
+  .mslot__now { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: #0f4ad8; color: #fff; font-size: 13px; font-weight: 800; }
+  .mslot--past { opacity: .4; }
+  .mcard { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; padding: 12px 14px; margin-bottom: 8px; border-radius: 10px; background: #f1f2f4; }
+  .mslot--now .mcard { background: #0f4ad8; color: #fff; }
+  .mcard__org { grid-column: 1; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+  .mcard__table { grid-column: 2; grid-row: 1; align-self: center; font-size: 14px; font-weight: 800; color: #0f4ad8; white-space: nowrap; }
+  .mslot--now .mcard__table { color: #fff; }
+  .mcard__who, .mcard__tech, .mcard__res { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; }
+  .mcard__who { color: #3d3d3d; font-weight: 600; }
+  .mcard__tech { color: #0b3fa8; font-weight: 700; margin-top: 4px; }
+  .mcard__res { color: #5c5c5c; font-weight: 600; }
+  .mslot--now .mcard__who, .mslot--now .mcard__tech, .mslot--now .mcard__res { color: rgba(255,255,255,.9); }
+  .mempty { padding: 40px 0; text-align: center; color: #777; }
 }
 
 @media (max-width: 720px) {
@@ -310,7 +327,28 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
   function firstFuture(slots, hm) { for (var i = 0; i < slots.length; i++) if (slots[i] > hm) return i; return -1; }
   function shortOrg(o) { return String(o).replace(/^주식회사\s*|\s*주식회사$|\(주\)|㈜/g, "").trim() || o; }
   function resOf(a) { return a.inventor && a.inventor !== a.researcher ? esc(a.researcher) + ' <span style="white-space:nowrap">(' + esc(a.inventor) + " 대참)</span>" : esc(a.researcher); }
+  var MOBILE = window.matchMedia("(max-width: 899px)");
+  /* 휴대폰: 시간대별 카드 목록 (가로 스크롤 없음) */
+  function renderMobile() {
+    var apps = byId(), hm = nowHM(), day = isEventDay(), nowSlot = null;
+    var slots = state.slots.filter(function (s) { for (var t = 1; t <= state.tables; t++) if (state.cells[s + "|" + t]) return true; return false; });
+    if (day) state.slots.forEach(function (s, i) { if (hm >= s && hm < (state.slots[i + 1] || add20(s))) nowSlot = s; });
+    var h = '<div class="mlist">';
+    slots.forEach(function (s) {
+      var i = state.slots.indexOf(s), end = state.slots[i + 1] || add20(s), on = s === nowSlot, past = day && end <= hm;
+      h += '<section class="mslot' + (on ? " mslot--now" : "") + (past ? " mslot--past" : "") + '"><h3><b>' + s + "</b> ~ " + end + (on ? '<span class="mslot__now">상담 중</span>' : "") + "</h3>";
+      for (var t = 1; t <= state.tables; t++) {
+        var a = apps[state.cells[s + "|" + t]]; if (!a) continue;
+        h += '<div class="mcard"><span class="mcard__table">테이블 ' + t + '</span><b class="mcard__org">' + esc(shortOrg(a.org)) + '</b><span class="mcard__who">' + esc(a.name) + " " + esc(a.position) +
+             '</span><span class="mcard__tech">' + esc(a.techTitle) + '</span><span class="mcard__res">' + esc(affil(a)) + " " + resOf(a) + "</span></div>";
+      }
+      h += "</section>";
+    });
+    if (!slots.length) h += '<p class="mempty">아직 배정된 상담이 없습니다.</p>';
+    $("grid").className = ""; $("grid").innerHTML = h + "</div>";
+  }
   function renderTV() {
+    if (MOBILE.matches) return renderMobile();
     var apps = byId();
     var usedExtra = state.slots.slice(state.baseEnd).some(function (s) { for (var t = 1; t <= state.tables; t++) if (state.cells[s + "|" + t]) return true; return false; });
     var slots = usedExtra ? state.slots : state.slots.slice(0, state.baseEnd);
@@ -385,6 +423,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
     var lastHM = nowHM();
     setInterval(function () { var hm = nowHM(); if (hm !== lastHM) { lastHM = hm; if (state && /[024]0$/.test(hm)) renderTV(); } }, 1000);
     window.addEventListener("resize", function () { if (state) fitTV(); });
+    MOBILE.addEventListener("change", function () { if (state) renderTV(); });
   }
 
   /* ---------- 그리기 ---------- */
