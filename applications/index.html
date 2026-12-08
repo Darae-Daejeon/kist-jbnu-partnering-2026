@@ -28,6 +28,7 @@
   td.tech { color: #0b3fa8; font-weight: 700; }
   .slot { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--soft); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .slot--none { background: none; color: #999; font-weight: 600; }
+  [hidden] { display: none !important; }
   .msg { padding: 80px 0; text-align: center; color: var(--sub); font-size: 17px; line-height: 1.7; }
   @media (max-width: 899px) {
     .wrap { padding: 20px 16px 40px; }
@@ -80,6 +81,8 @@
         msg(e.message === "gone" ? "공개 기간(12월 17일까지)이 끝났습니다." : (e.message === "net" || e instanceof TypeError) ? "불러오지 못했습니다. 잠시 후 다시 시도해 주세요." : "링크가 올바르지 않습니다. 안내 메일의 링크로 다시 열어주세요.");
       });
   }
+  /* 검색용 글자 정리: 소문자 + '키스트'는 'kist'로 */
+  function norm(t) { return String(t).toLowerCase().replace(/키스트/g, "kist").replace(/\s+/g, " "); }
   function render() {
     var c = data.cols, ix = function (n) { return c.indexOf(n); };
     var slotOf = {};
@@ -88,23 +91,29 @@
     var orgs = {}, techs = {};
     rows.forEach(function (r) { orgs[r[ix("소속")]] = 1; techs[r[ix("기술번호")]] = 1; });
     $("upd").hidden = false; $("upd").textContent = data.updated + " 기준";
-    var list = rows.filter(function (r) { return !q || r.join(" ").toLowerCase().indexOf(q) > -1; });
     var h = '<div class="bar"><span class="stat"><b>' + rows.length + "</b>건</span><span class=\"stat\"><b>" + Object.keys(orgs).length + "</b>개 기업</span><span class=\"stat\"><b>" + Object.keys(techs).length + "</b>개 기술</span>" +
-      '<input class="search" id="q" type="search" placeholder="기업명, 이름, 기술 검색" value="' + esc(q) + '"></div>';
+      '<input class="search" id="q" type="search" placeholder="기업명, 이름, 기술, 연구자, KIST·전북대 검색"></div>';
     h += "<table><thead><tr><th>번호</th><th>접수일시</th><th>기업</th><th>상담 기술</th><th>연구자</th><th>상담 시간</th></tr></thead><tbody>";
-    list.forEach(function (r) {
+    rows.forEach(function (r, n) {
       var inv = r[ix("대표발명자")], att = r[ix("참석자(연구자)")] || inv, slot = slotOf[r[0]];
-      h += '<tr><td class="n">' + (rows.indexOf(r) + 1) + '</td><td class="t">' + esc(r[0].slice(5, 16)) + "</td>" +
+      var aff = /KIST/i.test(r[ix("특허기관")]) ? "KIST" : /전북대/.test(r[ix("특허기관")]) ? "전북대" : r[ix("특허기관")];
+      var key = norm([r.join(" "), aff, slot || "배정 전"].join(" "));
+      h += '<tr data-s="' + esc(key) + '"><td class="n">' + (n + 1) + '</td><td class="t">' + esc(r[0].slice(5, 16)) + "</td>" +
         '<td class="org"><b>' + esc(r[ix("소속")]) + "</b> " + esc(r[ix("이름")]) + " " + esc(r[ix("직책/직급")]) + "</td>" +
         '<td class="tech"><span>' + esc(r[ix("기술번호")]) + " · " + esc(r[ix("분야")]) + "</span>" + esc(r[ix("상담기술")]) + "</td>" +
-        "<td>" + esc(/KIST/i.test(r[ix("특허기관")]) ? "KIST" : /전북대/.test(r[ix("특허기관")]) ? "전북대" : r[ix("특허기관")]) + " " + esc(att) + (att !== inv ? " (" + esc(inv) + " 대참)" : "") + "</td>" +
+        "<td>" + esc(aff) + " " + esc(att) + (att !== inv ? " (" + esc(inv) + " 대참)" : "") + "</td>" +
         "<td>" + (slot ? '<span class="slot">' + slot + "</span>" : '<span class="slot slot--none">배정 전</span>') + "</td></tr>";
     });
-    if (!list.length) h += '<tr><td colspan="6" class="msg">검색 결과가 없습니다.</td></tr>';
-    h += '</tbody></table>';
+    h += '<tr id="none" hidden><td colspan="6" class="msg">검색 결과가 없습니다.</td></tr></tbody></table>';
     $("app").innerHTML = h;
-    var inp = $("q");
-    inp.addEventListener("input", function () { q = inp.value.trim().toLowerCase(); var pos = inp.selectionStart; render(); var n = $("q"); n.focus(); n.setSelectionRange(pos, pos); });
+    var inp = $("q"); inp.value = q; filter();
+    /* 입력칸은 다시 그리지 않고 표 줄만 숨기고 보여줌 → 한글 입력이 끊기지 않음 */
+    inp.addEventListener("input", function () { q = inp.value; filter(); });
+  }
+  function filter() {
+    var w = norm(q).trim(), shown = 0;
+    document.querySelectorAll("tbody tr[data-s]").forEach(function (tr) { var ok = !w || tr.getAttribute("data-s").indexOf(w) > -1; tr.hidden = !ok; if (ok) shown++; });
+    $("none").hidden = shown > 0;
   }
   load(true);
   setInterval(function () { if (!document.hidden && document.activeElement !== $("q")) load(false); }, 60000);
