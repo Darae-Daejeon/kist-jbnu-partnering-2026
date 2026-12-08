@@ -128,8 +128,9 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 .b-time span { margin-top: .25em; font-size: calc(var(--fs) * .78); color: #666; font-weight: 600; }
 .b-cell { --k: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--fs) * .12 * var(--k)); min-width: 0; min-height: 0; padding: .7vh .9vw; border-radius: 8px; background: #f1f2f4; color: #111; overflow: hidden; }
 .b-cell--empty { background: none; }
+.b-cell > * { flex: none; }
 .b-org { font-size: calc(var(--fs) * 1.5 * var(--k)); font-weight: 800; line-height: 1.12; letter-spacing: -.015em; max-width: 100%; text-wrap: balance; }
-.b-who { font-size: .62em; font-weight: 700; color: #3d3d3d; letter-spacing: 0; white-space: nowrap; }
+.b-who { font-size: calc(var(--fs) * .85 * var(--k)); font-weight: 700; color: #3d3d3d; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .b-nowrow .b-who { color: rgba(255,255,255,.85); }
 .b-name { font-size: calc(var(--fs) * .9 * var(--k)); font-weight: 600; line-height: 1.3; color: #3d3d3d; max-width: 100%; }
 .b-tech { font-size: calc(var(--fs) * .98 * var(--k)); font-weight: 700; color: #0b3fa8; line-height: 1.22; max-width: 100%; letter-spacing: -.01em; }
@@ -332,7 +333,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
         var st = "", pend = state.marks[s + "|" + t] ? " b-cell--pending" : "";
         h += dense
           ? '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + ' <em class="b-name">' + esc(a.name) + " " + esc(a.position) + '</em></span><span class="b-tech">' + esc(a.techTitle) + ' <em class="b-res">· ' + esc(affil(a)) + " " + resOf(a) + "</em></span></div>"
-          : '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + ' <span class="b-who">' + esc(a.name) + " " + esc(a.position) + '</span></span><span class="b-tech">' + esc(a.techTitle) + '</span><span class="b-res">' + esc(affil(a)) + " " + resOf(a) + "</span></div>";
+          : '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + '</span><span class="b-who">' + esc(a.name) + " " + esc(a.position) + '</span><span class="b-tech">' + esc(a.techTitle) + '</span><span class="b-res">' + esc(affil(a)) + " " + resOf(a) + "</span></div>";
       }
     });
     h += "</div>";
@@ -348,15 +349,18 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
       var rowH = (b.clientHeight - head - gap * rows) / rows, colW = b.clientWidth / (state.tables + 0.4);
       var dense = b.classList.contains("board--dense"), pad = window.innerHeight * 0.014;
       /* 칸 높이 = 기업명 1줄 + 기술 1줄 + 소속·연구자 1줄이 딱 들어가는 글자 크기 */
-      b.style.setProperty("--fs", Math.max(10, Math.min(dense ? rowH * 0.3 : (rowH - pad) / 4.35, colW * (dense ? 0.08 : 0.095))) + "px");
+      b.style.setProperty("--fs", Math.max(10, Math.min(dense ? rowH * 0.3 : (rowH - pad) / 5.3, colW * (dense ? 0.08 : 0.095))) + "px");
     }
-    /* 칸마다 넘치면 그 칸만 글자를 줄임 → 잘리는 글자 없음 */
-    b.querySelectorAll(".b-cell:not(.b-cell--empty)").forEach(function (c) {
+    /* 넘치는 칸이 있으면 가장 많이 줄여야 하는 칸에 맞춰 모든 칸을 같은 비율로 줄임 → 잘리는 글자 없고 글자 크기도 칸마다 같음 */
+    var cells = b.querySelectorAll(".b-cell:not(.b-cell--empty)"), kMin = 1;
+    cells.forEach(function (c) {
       var k = 1; c.style.setProperty("--k", 1);
       while (k > 0.45 && (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1)) {
-        k -= 0.04; c.style.setProperty("--k", k.toFixed(2));
+        k -= 0.02; c.style.setProperty("--k", k.toFixed(2));
       }
+      if (k < kMin) kMin = k;
     });
+    cells.forEach(function (c) { c.style.setProperty("--k", kMin.toFixed(2)); });
   }
   /* 움직이는 시계 (한국 시간, 0.001초) */
   function clock() {
