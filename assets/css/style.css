@@ -147,6 +147,9 @@ button, input { font: inherit; color: inherit; }
 .board__apply-arrow { transition: transform .2s ease; }
 .board__apply:hover .board__apply-arrow { transform: translateX(3px); }
 .board__apply.is-closed { background: var(--ink-muted); }
+.board__ctas { display: flex; flex-wrap: wrap; gap: 8px; }
+.board__tt { background: var(--surface); color: var(--ink); }
+.board__tt:hover { background: #e0e0e0; }
 .board__apply.is-closed .board__apply-arrow { display: none; }
 .filter__btn {
   padding: 4px 0; background: none; border: 0; cursor: pointer;
