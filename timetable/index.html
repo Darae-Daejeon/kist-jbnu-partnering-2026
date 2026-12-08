@@ -109,8 +109,9 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
 .tvhead { display: none; }
 body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #fff; color: #111; }
 .tv .top, .tv .bar, .tv .wait, .tv .toast { display: none !important; }
-.tv .tvhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 2vw; padding: 2.2vh 2.4vw 1.6vh; }
-.tvhead__title p { margin: 0 0 .4vh; color: #555; font-size: clamp(13px, 1.7vh, 24px); font-weight: 600; }
+.tv .tvhead { display: flex; align-items: baseline; justify-content: space-between; gap: 2vw; padding: 1.8vh 2.4vw 1.2vh; }
+.tvhead__title { display: flex; align-items: baseline; gap: 1.2vw; min-width: 0; }
+.tvhead__title p { margin: 0; color: #555; font-size: clamp(13px, 2vh, 28px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tvhead__title h1 { margin: 0; font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock { font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock small { font-size: .5em; color: #777; font-weight: 600; margin-left: .1em; }
@@ -157,7 +158,8 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 @media (max-width: 899px) {   /* 휴대폰으로 보기 링크를 열었을 때: 가로로 밀어서 보기 */
   body.tv { height: auto; overflow: auto; }
   .tv .tvhead { flex-direction: column; align-items: flex-start; padding: 20px 16px 16px; }
-  .tvhead__title h1 { white-space: normal; }
+  .tvhead__title { flex-direction: column; gap: 4px; }
+  .tvhead__title h1, .tvhead__title p { white-space: normal; }
   .tv .wrap { padding: 0 16px 24px; }
   .tv .scroller { overflow-x: auto; }
   .board { height: auto; min-width: 1080px; grid-template-rows: auto; grid-auto-rows: minmax(120px, auto); --fs: 15px !important; }
@@ -186,7 +188,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 </head>
 <body>
 <header class="tvhead">
-  <div class="tvhead__title"><p>KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회 · 전북테크비즈센터 2층 다목적실</p><h1>1:1 기술상담 시간표</h1></div>
+  <div class="tvhead__title"><h1>1:1 기술상담 시간표</h1><p>KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회</p></div>
   <div class="tvhead__clock" id="tvClock">--:--:--<small>.000</small></div>
 </header>
 <header class="top">
