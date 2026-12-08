@@ -109,28 +109,28 @@ dialog::backdrop { background: rgba(22,22,22,.5); }
 .tvhead { display: none; }
 body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #fff; color: #111; }
 .tv .top, .tv .bar, .tv .wait, .tv .toast { display: none !important; }
-.tv .tvhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 2vw; padding: 3vh 2.4vw 2.2vh; }
-.tvhead__title p { margin: 0 0 .6vh; color: #555; font-size: clamp(13px, 1.9vh, 26px); font-weight: 600; }
-.tvhead__title h1 { margin: 0; font-size: clamp(24px, 4.6vh, 64px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
-.tvhead__clock { font-size: clamp(24px, 4.6vh, 64px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
+.tv .tvhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 2vw; padding: 2.2vh 2.4vw 1.6vh; }
+.tvhead__title p { margin: 0 0 .4vh; color: #555; font-size: clamp(13px, 1.7vh, 24px); font-weight: 600; }
+.tvhead__title h1 { margin: 0; font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
+.tvhead__clock { font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock small { font-size: .5em; color: #777; font-weight: 600; margin-left: .1em; }
 .tv .wrap { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 0 2.4vw 2.4vh; }
 .tv .scroller { height: 100%; background: transparent; box-shadow: none; overflow: visible; }
 .tv #grid { height: 100%; }
 .board { display: grid; height: 100%; column-gap: .5vw; row-gap: .8vh; grid-template-columns: minmax(80px, 7vw) repeat(var(--tables), minmax(0, 1fr)); grid-template-rows: auto repeat(var(--rows), minmax(0, 1fr)); }
-.b-head { display: flex; flex-direction: column; justify-content: flex-end; gap: .3vh; padding: 0 .5vw 1vh; border-bottom: 3px solid #111; min-width: 0; }
-.b-head b { font-size: clamp(16px, 2.8vh, 40px); font-weight: 800; white-space: nowrap; line-height: 1.1; }
-.b-head span { font-size: clamp(12px, 1.8vh, 26px); color: #555; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-head { display: flex; flex-direction: column; justify-content: flex-end; gap: .2vh; padding: 0 .5vw .7vh; border-bottom: 3px solid #111; min-width: 0; }
+.b-head b { font-size: clamp(16px, 2.6vh, 38px); font-weight: 800; white-space: nowrap; line-height: 1.1; }
+.b-head span { font-size: clamp(12px, 1.7vh, 24px); color: #555; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .b-head--time { padding-left: 0; }
 .b-time { display: flex; flex-direction: column; justify-content: center; padding-right: .6vw; font-variant-numeric: tabular-nums; border-radius: 8px; }
 .b-time b { font-size: calc(var(--fs) * 1.45); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; }
 .b-time span { margin-top: .25em; font-size: calc(var(--fs) * .78); color: #666; font-weight: 600; }
-.b-cell { --k: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--fs) * .22 * var(--k)); min-width: 0; min-height: 0; padding: 1vh 1vw; border-radius: 8px; background: #f1f2f4; color: #111; overflow: hidden; }
+.b-cell { --k: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--fs) * .12 * var(--k)); min-width: 0; min-height: 0; padding: .7vh .9vw; border-radius: 8px; background: #f1f2f4; color: #111; overflow: hidden; }
 .b-cell--empty { background: none; }
-.b-org { font-size: calc(var(--fs) * 1.32 * var(--k)); font-weight: 800; line-height: 1.18; letter-spacing: -.015em; max-width: 100%; text-wrap: balance; }
+.b-org { font-size: calc(var(--fs) * 1.5 * var(--k)); font-weight: 800; line-height: 1.12; letter-spacing: -.015em; max-width: 100%; text-wrap: balance; }
 .b-name { font-size: calc(var(--fs) * .9 * var(--k)); font-weight: 600; line-height: 1.3; color: #3d3d3d; max-width: 100%; }
-.b-tech { font-size: calc(var(--fs) * .84 * var(--k)); font-weight: 700; color: #0b3fa8; line-height: 1.3; max-width: 100%; text-wrap: balance; margin-top: calc(var(--fs) * .18 * var(--k)); }
-.b-res { font-size: calc(var(--fs) * .78 * var(--k)); font-weight: 600; line-height: 1.3; color: #5c5c5c; max-width: 100%; }
+.b-tech { font-size: calc(var(--fs) * 1.05 * var(--k)); font-weight: 700; color: #0b3fa8; line-height: 1.22; max-width: 100%; text-wrap: balance; }
+.b-res { font-size: calc(var(--fs) * .95 * var(--k)); font-weight: 700; line-height: 1.22; color: #5c5c5c; max-width: 100%; }
 .board--dense { row-gap: .5vh; }
 .board--dense .b-cell { gap: calc(var(--fs) * .1 * var(--k)); padding: .5vh .7vw; }
 .board--dense .b-org { font-size: calc(var(--fs) * 1.05 * var(--k)); }
@@ -325,7 +325,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
         var st = "", pend = state.marks[s + "|" + t] ? " b-cell--pending" : "";
         h += dense
           ? '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + ' <em class="b-name">' + esc(a.name) + " " + esc(a.position) + '</em></span><span class="b-tech">' + esc(a.techTitle) + ' <em class="b-res">· ' + esc(affil(a)) + " " + resOf(a) + "</em></span></div>"
-          : '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + '</span><span class="b-name">' + esc(a.name) + " " + esc(a.position) + '</span><span class="b-tech">' + esc(a.techTitle) + '</span><span class="b-res">' + esc(affil(a)) + " " + resOf(a) + "</span></div>";
+          : '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + '</span><span class="b-tech">' + esc(a.techTitle) + '</span><span class="b-res">' + esc(affil(a)) + " " + resOf(a) + "</span></div>";
       }
     });
     h += "</div>";
@@ -337,9 +337,11 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
     var rows = +getComputedStyle(b).getPropertyValue("--rows") || 6;
     if (window.innerWidth >= 900) {
       var head = b.firstElementChild.getBoundingClientRect().height + (b.querySelector(".b-extra") ? b.querySelector(".b-extra").getBoundingClientRect().height : 0);
-      var rowH = (b.clientHeight - head - 6 * rows) / rows, colW = b.clientWidth / (state.tables + 0.6);
-      var dense = b.classList.contains("board--dense");
-      b.style.setProperty("--fs", Math.max(10, Math.min(rowH * (dense ? 0.3 : 0.2), colW * (dense ? 0.08 : 0.1))) + "px");   /* 화면 크기에 맞춰 글자 크기 */
+      var gap = parseFloat(getComputedStyle(b).rowGap) || 6;
+      var rowH = (b.clientHeight - head - gap * rows) / rows, colW = b.clientWidth / (state.tables + 0.6);
+      var dense = b.classList.contains("board--dense"), pad = window.innerHeight * 0.014;
+      /* 칸 높이 = 기업명 1줄 + 기술 1줄 + 소속·연구자 1줄이 딱 들어가는 글자 크기 */
+      b.style.setProperty("--fs", Math.max(10, Math.min(dense ? rowH * 0.3 : (rowH - pad) / 4.35, colW * (dense ? 0.08 : 0.095))) + "px");
     }
     /* 칸마다 넘치면 그 칸만 글자를 줄임 → 잘리는 글자 없음 */
     b.querySelectorAll(".b-cell:not(.b-cell--empty)").forEach(function (c) {
