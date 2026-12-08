@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>상담 신청 현황 | KIST-전북대 공동기술상담회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --ink: #111; --sub: #5c5c5c; --line: #e3e4e8; --soft: #f1f2f4; --blue: #0f4ad8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 32px 32px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding-bottom: 16px; border-bottom: 3px solid var(--ink); }
+  h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--sub); font-size: 17px; font-weight: 700; }
+  .upd { margin-left: auto; padding: 4px 12px; border-radius: 999px; background: var(--soft); color: #444; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 20px 0 16px; }
+  .stat { font-size: 15px; color: var(--sub); font-weight: 600; }
+  .stat b { font-size: 26px; color: var(--ink); font-weight: 800; margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .search { margin-left: auto; width: min(320px, 100%); padding: 10px 14px; border: 1px solid #ccd0d6; border-radius: 8px; font: inherit; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { position: sticky; top: 0; background: #fff; text-align: left; padding: 10px; border-bottom: 2px solid var(--ink); font-size: 14px; white-space: nowrap; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n, td.t { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--sub); }
+  td.org b { font-weight: 800; }
+  td.tech span { display: block; color: var(--sub); font-size: 13px; font-weight: 700; }
+  td.tech { color: #0b3fa8; font-weight: 700; }
+  .slot { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--soft); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .slot--none { background: none; color: #999; font-weight: 600; }
+  .note { margin-top: 16px; color: #777; font-size: 13px; }
+  .msg { padding: 80px 0; text-align: center; color: var(--sub); font-size: 17px; line-height: 1.7; }
+  @media (max-width: 899px) {
+    .wrap { padding: 20px 16px 40px; }
+    h1 { font-size: 26px; }
+    header p { font-size: 14px; }
+    .upd { margin-left: 0; }
+    .search { margin-left: 0; width: 100%; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { margin-bottom: 10px; padding: 12px 14px; border-radius: 10px; background: var(--soft); }
+    td { padding: 2px 0; border: 0; }
+    td.org b { font-size: 18px; }
+    td.n { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>상담 신청 현황</h1>
+    <p>KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회</p>
+    <span class="upd" id="upd" hidden></span>
+  </header>
+  <div id="app"><p class="msg">불러오는 중…</p></div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MKEY = (location.hash.match(/[#&]k=([\w-]+)/) || [])[1] || "";
+  var data = null, q = "";
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function b64(s, url) { if (url) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; } var b = atob(s.trim()), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function decrypt(text, k) {
+    var key = b64(k, true), all = b64(text), iv = all.slice(0, 16), ct = all.slice(16, all.length - 32), mac = all.slice(all.length - 32), sub = crypto.subtle;
+    return sub.importKey("raw", key.slice(32, 64), { name: "HMAC", hash: "SHA-256" }, false, ["verify"])
+      .then(function (mk) { return sub.verify("HMAC", mk, mac, all.slice(0, all.length - 32)); })
+      .then(function (ok) { if (!ok) throw new Error("key"); return sub.importKey("raw", key.slice(0, 32), { name: "AES-CTR" }, false, ["decrypt"]); })
+      .then(function (ek) { return sub.decrypt({ name: "AES-CTR", counter: iv, length: 64 }, ek, ct); })
+      .then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
+  }
+  function msg(t) { $("app").innerHTML = '<p class="msg">' + t + "</p>"; }
+  function load(first) {
+    if (!MKEY) { msg("안내 메일로 받은 링크로 열어주세요."); return; }
+    fetch("../timetable/live.enc?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (r.status === 404) throw new Error("gone"); if (!r.ok) throw new Error("net"); return r.text(); })
+      .then(function (t) { return decrypt(t, MKEY); })
+      .then(function (d) { data = d; render(); })
+      .catch(function (e) {
+        if (!first && data) return;   /* 이미 보이는 내용은 그대로 둠 */
+        msg(e.message === "gone" ? "공개 기간(12월 17일까지)이 끝났습니다." : (e.message === "net" || e instanceof TypeError) ? "불러오지 못했습니다. 잠시 후 다시 시도해 주세요." : "링크가 올바르지 않습니다. 안내 메일의 링크로 다시 열어주세요.");
+      });
+  }
+  function render() {
+    var c = data.cols, ix = function (n) { return c.indexOf(n); };
+    var slotOf = {};
+    Object.keys(data.tt.cells).forEach(function (k) { var p = k.split("|"); slotOf[data.tt.cells[k]] = p[0] + " · 테이블 " + p[1]; });
+    var rows = data.rows.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    var orgs = {}, techs = {};
+    rows.forEach(function (r) { orgs[r[ix("소속")]] = 1; techs[r[ix("기술번호")]] = 1; });
+    $("upd").hidden = false; $("upd").textContent = data.updated + " 기준";
+    var list = rows.filter(function (r) { return !q || r.join(" ").toLowerCase().indexOf(q) > -1; });
+    var h = '<div class="bar"><span class="stat"><b>' + rows.length + "</b>건</span><span class=\"stat\"><b>" + Object.keys(orgs).length + "</b>개 기업</span><span class=\"stat\"><b>" + Object.keys(techs).length + "</b>개 기술</span>" +
+      '<input class="search" id="q" type="search" placeholder="기업명, 이름, 기술 검색" value="' + esc(q) + '"></div>';
+    h += "<table><thead><tr><th>번호</th><th>접수일시</th><th>기업</th><th>상담 기술</th><th>연구자</th><th>상담 시간</th></tr></thead><tbody>";
+    list.forEach(function (r) {
+      var inv = r[ix("대표발명자")], att = r[ix("참석자(연구자)")] || inv, slot = slotOf[r[0]];
+      h += '<tr><td class="n">' + (rows.indexOf(r) + 1) + '</td><td class="t">' + esc(r[0].slice(5, 16)) + "</td>" +
+        '<td class="org"><b>' + esc(r[ix("소속")]) + "</b> " + esc(r[ix("이름")]) + " " + esc(r[ix("직책/직급")]) + "</td>" +
+        '<td class="tech"><span>' + esc(r[ix("기술번호")]) + " · " + esc(r[ix("분야")]) + "</span>" + esc(r[ix("상담기술")]) + "</td>" +
+        "<td>" + esc(/KIST/i.test(r[ix("특허기관")]) ? "KIST" : /전북대/.test(r[ix("특허기관")]) ? "전북대" : r[ix("특허기관")]) + " " + esc(att) + (att !== inv ? " (" + esc(inv) + " 대참)" : "") + "</td>" +
+        "<td>" + (slot ? '<span class="slot">' + slot + "</span>" : '<span class="slot slot--none">배정 전</span>') + "</td></tr>";
+    });
+    if (!list.length) h += '<tr><td colspan="6" class="msg">검색 결과가 없습니다.</td></tr>';
+    h += '</tbody></table><p class="note">연락처(휴대폰·이메일)는 표시하지 않습니다. 이 페이지는 12월 17일까지 공개됩니다.</p>';
+    $("app").innerHTML = h;
+    var inp = $("q");
+    inp.addEventListener("input", function () { q = inp.value.trim().toLowerCase(); var pos = inp.selectionStart; render(); var n = $("q"); n.focus(); n.setSelectionRange(pos, pos); });
+  }
+  load(true);
+  setInterval(function () { if (!document.hidden && document.activeElement !== $("q")) load(false); }, 60000);
+})();
+</script>
+</body>
+</html>

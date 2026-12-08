@@ -115,6 +115,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 .tvhead__title h1 { margin: 0; font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock { font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock small { font-size: .5em; color: #777; font-weight: 600; margin-left: .1em; }
+.tvhead__src { flex: none; padding: 3px 10px; border-radius: 999px; background: #f1f2f4; color: #555; font-size: clamp(11px, 1.4vh, 18px); font-weight: 700; white-space: nowrap; }
 .tvhead__dday { color: #0f4ad8; margin-right: .3em; letter-spacing: -.02em; font-variant-numeric: normal; }
 .tvhead__date { font-size: .5em; color: #555; font-weight: 700; margin-right: .6em; letter-spacing: 0; }
 .tv .wrap { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 0 2.4vw 2.4vh; }
@@ -208,7 +209,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 </head>
 <body>
 <header class="tvhead">
-  <div class="tvhead__title"><h1>1:1 기술상담 시간표</h1><p>KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회</p></div>
+  <div class="tvhead__title"><h1>1:1 기술상담 시간표</h1><p>KIST-전북대 탄소복합·이차전지소재분야 공동기술상담회</p><span class="tvhead__src" id="tvSrc" hidden></span></div>
   <div class="tvhead__clock" id="tvClock">--:--:--<small>.000</small></div>
 </header>
 <header class="top">
@@ -262,6 +263,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
   var API = (window.SITE || {}).applyEndpoint;
   var KEY = (location.hash.match(/edit=([^&]+)/) || [])[1] || "";
   var EDIT = !!KEY;
+  var MKEY = (location.hash.match(/[#&]k=([\w-]+)/) || [])[1] || "";   /* 구글이 막힌 곳용: 깃허브 암호화 사본 열쇠 */
   var $ = function (id) { return document.getElementById(id); };
   var state = null, showExtra = false, busy = false, current = null;
 
@@ -281,10 +283,33 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
   /* ---------- 서버 ---------- */
   function load(quiet) {
     if (busy) return;
-    return fetch(API + "?action=timetable&t=" + Date.now()).then(function (r) { return r.json(); })
-      .then(function (s) { if (!s.ok) throw new Error(s.error || "불러오기 실패"); state = norm(s); render(); })
+    return fetchT(API + "?action=timetable&t=" + Date.now(), 10000).then(function (r) { return r.json(); })
+      .then(function (s) { if (!s.ok) throw new Error(s.error || "불러오기 실패"); return s; })
+      .then(function (s) { showSrc(""); return s; }, function (e) { if (!MKEY || EDIT) throw e; return loadMirror(); })
+      .then(function (s) { state = norm(s); render(); })
       .catch(function (e) { if (!quiet) { $("grid").className = "loading"; $("grid").textContent = "시간표를 불러오지 못했습니다. (" + e.message + ")"; } });
   }
+  function fetchT(url, ms) {
+    var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, ms);
+    return fetch(url, c ? { signal: c.signal } : {}).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  /* 구글(Apps Script)에 못 닿으면 같은 주소(github.io)의 암호화 사본을 열쇠로 풀어서 사용 */
+  function b64(s, url) { if (url) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; } var b = atob(s.trim()), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function decryptMirror(text, k) {
+    var key = b64(k, true), all = b64(text), iv = all.slice(0, 16), ct = all.slice(16, all.length - 32), mac = all.slice(all.length - 32), sub = crypto.subtle;
+    return sub.importKey("raw", key.slice(32, 64), { name: "HMAC", hash: "SHA-256" }, false, ["verify"])
+      .then(function (mk) { return sub.verify("HMAC", mk, mac, all.slice(0, all.length - 32)); })
+      .then(function (ok) { if (!ok) throw new Error("링크의 열쇠가 맞지 않습니다"); return sub.importKey("raw", key.slice(0, 32), { name: "AES-CTR" }, false, ["decrypt"]); })
+      .then(function (ek) { return sub.decrypt({ name: "AES-CTR", counter: iv, length: 64 }, ek, ct); })
+      .then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
+  }
+  function loadMirror() {
+    return fetch("live.enc?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status === 404 ? "공개 기간이 끝났습니다" : "사본 " + r.status); return r.text(); })
+      .then(function (t) { return decryptMirror(t, MKEY); })
+      .then(function (d) { var s = d.tt; s.ok = true; showSrc(d.updated); return s; });
+  }
+  function showSrc(t) { var el = $("tvSrc"); if (el) { el.hidden = !t; el.textContent = t ? "보안망용 사본 · " + t + " 기준" : ""; } }
   function send(body) {
     busy = true;
     body.key = KEY;
