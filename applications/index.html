@@ -29,6 +29,8 @@
   .slot { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--soft); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .slot--none { background: none; color: #999; font-weight: 600; }
   [hidden] { display: none !important; }
+  mark.hit { background: none; color: var(--blue); font-weight: 900; }
+  td.tech mark.hit { background: #dfe8ff; border-radius: 3px; }   /* 기술명은 원래 파란색이라 바탕을 살짝 칠해 구분 */
   .msg { padding: 80px 0; text-align: center; color: var(--sub); font-size: 17px; line-height: 1.7; }
   @media (max-width: 899px) {
     .wrap { padding: 20px 16px 40px; }
@@ -112,8 +114,35 @@
   }
   function filter() {
     var w = norm(q).trim(), shown = 0;
-    document.querySelectorAll("tbody tr[data-s]").forEach(function (tr) { var ok = !w || tr.getAttribute("data-s").indexOf(w) > -1; tr.hidden = !ok; if (ok) shown++; });
+    /* 화면에 '키스트'로 쓰여 있진 않으니 표시용 검색어는 입력한 그대로 + kist 변환형 둘 다 */
+    var pats = [q.trim().toLowerCase(), w].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    document.querySelectorAll("tbody tr[data-s]").forEach(function (tr) {
+      var ok = !w || tr.getAttribute("data-s").indexOf(w) > -1; tr.hidden = !ok; if (ok) shown++;
+      tr.querySelectorAll("td").forEach(function (td) {
+        if (td.dataset.h == null) td.dataset.h = td.innerHTML; else td.innerHTML = td.dataset.h;   /* 원래 모양으로 되돌린 뒤 */
+        if (ok && w) mark(td, pats);                                                                /* 검색어 부분만 파란 굵은 글씨 */
+      });
+    });
     $("none").hidden = shown > 0;
+  }
+  function mark(el, pats) {
+    var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = tw.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var txt = t.nodeValue, low = txt.toLowerCase(), hits = [];
+      pats.forEach(function (p) { var i = 0; while ((i = low.indexOf(p, i)) > -1) { hits.push([i, i + p.length]); i += p.length; } });
+      if (!hits.length) return;
+      hits.sort(function (a, b) { return a[0] - b[0]; });
+      var frag = document.createDocumentFragment(), pos = 0;
+      hits.forEach(function (h) {
+        if (h[0] < pos) return;
+        frag.appendChild(document.createTextNode(txt.slice(pos, h[0])));
+        var m = document.createElement("mark"); m.className = "hit"; m.textContent = txt.slice(h[0], h[1]); frag.appendChild(m);
+        pos = h[1];
+      });
+      frag.appendChild(document.createTextNode(txt.slice(pos)));
+      t.parentNode.replaceChild(frag, t);
+    });
   }
   load(true);
   setInterval(function () { if (!document.hidden && document.activeElement !== $("q")) load(false); }, 60000);
