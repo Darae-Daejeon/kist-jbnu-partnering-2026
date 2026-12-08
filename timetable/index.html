@@ -127,9 +127,6 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 .b-time span { margin-top: .25em; font-size: calc(var(--fs) * .78); color: #666; font-weight: 600; }
 .b-cell { --k: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--fs) * .22 * var(--k)); min-width: 0; min-height: 0; padding: 1vh 1vw; border-radius: 8px; background: #f1f2f4; color: #111; overflow: hidden; }
 .b-cell--empty { background: none; }
-.b-top { display: flex; align-items: baseline; justify-content: space-between; gap: .6vw; max-width: 100%; }
-.b-aff { flex: none; font-size: calc(var(--fs) * .8 * var(--k)); font-weight: 800; color: #5c5c5c; }
-.b-nowrow .b-aff { color: rgba(255,255,255,.85); }
 .b-org { font-size: calc(var(--fs) * 1.32 * var(--k)); font-weight: 800; line-height: 1.18; letter-spacing: -.015em; max-width: 100%; text-wrap: balance; }
 .b-name { font-size: calc(var(--fs) * .9 * var(--k)); font-weight: 600; line-height: 1.3; color: #3d3d3d; max-width: 100%; }
 .b-tech { font-size: calc(var(--fs) * .84 * var(--k)); font-weight: 700; color: #0b3fa8; line-height: 1.3; max-width: 100%; text-wrap: balance; margin-top: calc(var(--fs) * .18 * var(--k)); }
@@ -327,8 +324,8 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
         if (!a) { h += '<div class="b-cell b-cell--empty' + rc + '"></div>'; continue; }
         var st = "", pend = state.marks[s + "|" + t] ? " b-cell--pending" : "";
         h += dense
-          ? '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + ' <em class="b-name">' + esc(a.name) + " " + esc(a.position) + '</em></span><span class="b-tech">' + esc(a.techTitle) + ' <em class="b-res">· ' + esc(affil(a)) + "</em></span></div>"
-          : '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-top"><span class="b-org">' + esc(shortOrg(a.org)) + '</span><span class="b-aff">' + esc(affil(a)) + '</span></span><span class="b-name">' + esc(a.name) + " " + esc(a.position) + '</span><span class="b-tech">' + esc(a.techTitle) + "</span></div>";
+          ? '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + ' <em class="b-name">' + esc(a.name) + " " + esc(a.position) + '</em></span><span class="b-tech">' + esc(a.techTitle) + ' <em class="b-res">· ' + esc(affil(a)) + " " + resOf(a) + "</em></span></div>"
+          : '<div class="b-cell' + rc + pend + '"' + st + '><span class="b-org">' + esc(shortOrg(a.org)) + '</span><span class="b-name">' + esc(a.name) + " " + esc(a.position) + '</span><span class="b-tech">' + esc(a.techTitle) + '</span><span class="b-res">' + esc(affil(a)) + " " + resOf(a) + "</span></div>";
       }
     });
     h += "</div>";
@@ -342,7 +339,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
       var head = b.firstElementChild.getBoundingClientRect().height + (b.querySelector(".b-extra") ? b.querySelector(".b-extra").getBoundingClientRect().height : 0);
       var rowH = (b.clientHeight - head - 6 * rows) / rows, colW = b.clientWidth / (state.tables + 0.6);
       var dense = b.classList.contains("board--dense");
-      b.style.setProperty("--fs", Math.max(10, Math.min(rowH * (dense ? 0.3 : 0.23), colW * (dense ? 0.08 : 0.1))) + "px");   /* 화면 크기에 맞춰 글자 크기 */
+      b.style.setProperty("--fs", Math.max(10, Math.min(rowH * (dense ? 0.3 : 0.2), colW * (dense ? 0.08 : 0.1))) + "px");   /* 화면 크기에 맞춰 글자 크기 */
     }
     /* 칸마다 넘치면 그 칸만 글자를 줄임 → 잘리는 글자 없음 */
     b.querySelectorAll(".b-cell:not(.b-cell--empty)").forEach(function (c) {
@@ -391,7 +388,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
           var w = bad[k];
           h += '<td><button class="cell' + (w ? " cell--warn" : "") + (state.marks[k] ? " cell--pending" : "") + '" type="button" data-k="' + k + '"' + (EDIT ? "" : " tabindex=\"-1\"") + ">" +
             '<span class="cell__tech"><span class="cell__title">' + esc(a.techTitle) + "</span></span>" +
-            '<span class="cell__res">' + esc(affil(a)) + (state.marks[k] ? " · 조정 중" : "") + "</span>" +
+            '<span class="cell__res">' + esc(affil(a)) + " " + esc(a.researcher) + (a.inventor && a.inventor !== a.researcher ? " (" + esc(a.inventor) + " 대참)" : "") + (state.marks[k] ? " · 조정 중" : "") + "</span>" +
             (w ? '<span class="cell__warn">' + (w === "r" ? "같은 시간 연구자 겹침" : "같은 시간 신청자 겹침") + "</span>" : "") +
             '<span class="cell__who">' + esc(a.org) + "<small>" + esc(a.name) + " " + esc(a.position) + "</small></span></button></td>";
         } else if (state.cells[k]) {
