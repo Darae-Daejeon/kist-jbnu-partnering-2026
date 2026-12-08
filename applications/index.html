@@ -28,7 +28,6 @@
   td.tech { color: #0b3fa8; font-weight: 700; }
   .slot { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--soft); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .slot--none { background: none; color: #999; font-weight: 600; }
-  .note { margin-top: 16px; color: #777; font-size: 13px; }
   .msg { padding: 80px 0; text-align: center; color: var(--sub); font-size: 17px; line-height: 1.7; }
   @media (max-width: 899px) {
     .wrap { padding: 20px 16px 40px; }
@@ -102,7 +101,7 @@
         "<td>" + (slot ? '<span class="slot">' + slot + "</span>" : '<span class="slot slot--none">배정 전</span>') + "</td></tr>";
     });
     if (!list.length) h += '<tr><td colspan="6" class="msg">검색 결과가 없습니다.</td></tr>';
-    h += '</tbody></table><p class="note">연락처(휴대폰·이메일)는 표시하지 않습니다. 이 페이지는 12월 17일까지 공개됩니다.</p>';
+    h += '</tbody></table>';
     $("app").innerHTML = h;
     var inp = $("q");
     inp.addEventListener("input", function () { q = inp.value.trim().toLowerCase(); var pos = inp.selectionStart; render(); var n = $("q"); n.focus(); n.setSelectionRange(pos, pos); });
