@@ -115,6 +115,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 .tvhead__title h1 { margin: 0; font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock { font-size: clamp(22px, 3.9vh, 56px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
 .tvhead__clock small { font-size: .5em; color: #777; font-weight: 600; margin-left: .1em; }
+.tvhead__dday { color: #0f4ad8; margin-right: .3em; letter-spacing: -.02em; font-variant-numeric: normal; }
 .tvhead__date { font-size: .5em; color: #555; font-weight: 700; margin-right: .6em; letter-spacing: 0; }
 .tv .wrap { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 0 2.4vw 2.4vh; }
 .tv .scroller { height: 100%; background: transparent; box-shadow: none; overflow: visible; }
@@ -363,10 +364,18 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
     });
   }
   /* 움직이는 시계 (한국 시간, 0.001초) */
+  var EVENT_START = Date.parse("2026-12-17T00:00:00+09:00");
   function clock() {
-    var d = new Date(Date.now() + 9 * 3600e3), p = function (n, l) { return ("00" + n).slice(-(l || 2)); };
-    var day = d.getUTCFullYear() + ". " + (d.getUTCMonth() + 1) + ". " + d.getUTCDate() + ". (" + "일월화수목금토"[d.getUTCDay()] + ")";
-    $("tvClock").innerHTML = '<span class="tvhead__date">' + day + "</span>" + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()) + "<small>." + p(d.getUTCMilliseconds(), 3) + "</small>";
+    var now = Date.now(), left = EVENT_START - now, p = function (n, l) { return ("00" + n).slice(-(l || 2)); };
+    if (left > 0) {   /* 행사 전날까지: D-day와 남은 시간 (초까지) */
+      var dd = Math.ceil(left / 86400000), d = Math.floor(left / 86400000);
+      $("tvClock").innerHTML = '<span class="tvhead__dday">D-' + dd + '</span><span class="tvhead__date">행사까지</span>' +
+        d + "일 " + p(Math.floor(left / 3600000) % 24) + ":" + p(Math.floor(left / 60000) % 60) + ":" + p(Math.floor(left / 1000) % 60);
+    } else {          /* 행사 당일부터: 연월일 + 시계 (0.001초) */
+      var t = new Date(now + 9 * 3600e3);
+      var day = t.getUTCFullYear() + ". " + (t.getUTCMonth() + 1) + ". " + t.getUTCDate() + ". (" + "일월화수목금토"[t.getUTCDay()] + ")";
+      $("tvClock").innerHTML = '<span class="tvhead__date">' + day + "</span>" + p(t.getUTCHours()) + ":" + p(t.getUTCMinutes()) + ":" + p(t.getUTCSeconds()) + "<small>." + p(t.getUTCMilliseconds(), 3) + "</small>";
+    }
     requestAnimationFrame(clock);
   }
   if (!EDIT) {
