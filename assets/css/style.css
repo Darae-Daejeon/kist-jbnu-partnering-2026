@@ -551,3 +551,27 @@ body.is-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .card__img, .modal[open] { transition: none; animation: none; }
 }
+
+/* ===== 상담 가능한 기술은 위에 크게, 마감·문의 기술은 아래 한 구역 ===== */
+.techs { display: flex; flex-direction: column; gap: calc(var(--zone-pad) * 2 + 20px); }
+.others { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 0; }
+.others::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--zone-pad) * -1); background: #f4f4f4; border-radius: 4px; }
+.others__label { display: flex; align-items: center; gap: 8px; height: 22px; margin-bottom: 8px; font-size: .875rem; font-weight: 700; color: #6f6f6f; }
+.others__label span { font-weight: 500; color: #8d8d8d; }
+.others__grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--gap); }
+.others__grid > li[hidden] { display: none; }
+@media (min-width: 1024px) and (min-height: 620px) {
+  .techs { flex: 1; min-height: 0; padding-top: var(--zone-pad); }
+  .techs .zones { flex: 1.25 1 0; min-height: 0; padding-top: 0; }
+  .others { flex: 1 1 0; }
+  .others__grid { flex: 1; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .others__grid > li { min-height: 0; }
+}
+@media (max-width: 1023.98px), (max-height: 619.98px) { .others__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .others__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 아래 흑백 카드: 낮은 카드에 맞춰 제목 띠·상태 띠를 작게 */
+.others .card__pills { padding: 4cqi 4cqi 0; }
+.others .card__status { padding: .35em 5cqi; font-size: clamp(9px, 5.2cqi, 12px); }
+.others .card__band { padding-block: .3em; }
+.others .card__title { font-size: clamp(11px, 7cqi, 15px); -webkit-line-clamp: 2; }

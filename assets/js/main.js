@@ -37,7 +37,7 @@
   function pillsHtml(t, onCard) {
     return (t.confirmed ? '<span class="pill pill--confirmed">상담 확정</span>' : "") +
       (t.inquiry && !onCard ? '<span class="pill pill--inquiry">기술이전 문의</span>' : "") +
-      (t.inquiry && onCard ? "" : '<span class="pill">' + esc(CAT[t.category] || "") + "</span>") +   /* 카드에선 칸이 좁아 분야 생략 (구역 제목에 이미 있음) */
+      '<span class="pill">' + esc(CAT[t.category] || "") + "</span>" +   /* 카드에선 칸이 좁아 분야 생략 (구역 제목에 이미 있음) */
       (t.org ? '<span class="pill' + orgClass(t.org) + '">' + esc(t.org) + "</span>" : "");
   }
   /* 핵심키워드: 최대 4개, 한 줄. 폭이 모자라면 CSS가 뒤쪽 키워드를 다음 줄로 넘겨 가림 */
@@ -60,12 +60,15 @@
         '<span class="card__band"><span class="card__title">' + esc(t.title) + "</span></span>" +
         (t.inquiry ? '<span class="card__status">' + (t.full ? '상담 신청 마감 · 기술이전 문의' : '이번 상담 미진행 · 기술이전 문의') + '</span>' : tagsHtml(t)) +
       "</button>";
-    zoneList[z].appendChild(li);
+    (t.inquiry ? $("othersGrid") : zoneList[z]).appendChild(li);
   });
+  $("othersCount").textContent = TECHS.filter(function (t) { return t.inquiry; }).length;
 
   var counts = { all: TECHS.length, carbon: 0, battery: 0 };
   TECHS.forEach(function (t) { counts[t.category === "battery" ? "battery" : "carbon"]++; });
   document.querySelectorAll("[data-count]").forEach(function (el) { el.textContent = counts[el.dataset.count] || 0; });
+  /* 구역 제목 옆 숫자는 위에 보이는 상담 가능 기술 수만 */
+  ZONES.forEach(function (z) { var el = zoneEl[z].querySelector(".zone__label [data-count]"); if (el) el.textContent = TECHS.filter(function (t) { return !t.inquiry && (t.category === "battery" ? "battery" : "carbon") === z; }).length; });
 
   /* 보이는 개수에 맞춰 한 화면 배치 계산
      두 구역이 같은 줄 수를 쓰고, 구역마다 필요한 열 수만큼 폭을 나눠 가짐 → 카드 크기는 모두 같음 */
@@ -86,11 +89,11 @@
       return;
     }
     var total = visible.reduce(function (a, z) { return a + n[z]; }, 0);
-    var rows = total <= 4 ? 1 : total <= 12 ? 2 : 3;
-    var gs = getComputedStyle(grid);
+    var rows = total <= 8 ? 1 : total <= 12 ? 2 : 3;
+    var gs = getComputedStyle($("zoneRow"));
     var gap = parseFloat(getComputedStyle(zoneList[visible[0]]).columnGap) || 0;
     var zoneGap = parseFloat(gs.columnGap) || 0;
-    var W = grid.clientWidth;
+    var W = $("zoneRow").clientWidth;
     var cols, sum, cw;
     function calc() {
       cols = {}; sum = 0;
