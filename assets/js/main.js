@@ -58,7 +58,7 @@
         '<img class="card__img" src="' + esc(t.image) + '" alt="" decoding="async">' +
         '<span class="card__pills">' + pillsHtml(t, true) + "</span>" +
         '<span class="card__band"><span class="card__title">' + esc(t.title) + "</span></span>" +
-        (t.inquiry ? '<span class="card__status">이번 상담 미진행 · 기술이전 문의</span>' : tagsHtml(t)) +
+        (t.inquiry ? '<span class="card__status">' + (t.full ? '상담 신청 마감 · 기술이전 문의' : '이번 상담 미진행 · 기술이전 문의') + '</span>' : tagsHtml(t)) +
       "</button>";
     zoneList[z].appendChild(li);
   });
@@ -649,7 +649,8 @@
   function openInquiry(t) {
     var c = contactFor(t);
     fillClosed("기술이전 문의 안내",
-      "이 기술은 이번 상담회의 1:1 상담 대상이 아닙니다.<br>기술이전·협력 문의는 아래 번호로 연락해 주세요.",
+      t.full ? "이 기술은 1:1 상담 신청이 마감되었습니다.<br>기술이전·협력 문의는 아래 번호로 연락해 주세요."
+             : "이 기술은 이번 상담회의 1:1 상담 대상이 아닙니다.<br>기술이전·협력 문의는 아래 번호로 연락해 주세요.",
       c.name ? "문의처: " + esc(c.name) : "", c.phone);
     if (typeof closedModal.showModal === "function") closedModal.showModal(); else closedModal.setAttribute("open", "");
   }
