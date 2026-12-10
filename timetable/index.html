@@ -250,7 +250,6 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
     <div class="dlg__body" id="dlgBody"></div>
     <div class="dlg__foot">
       <button class="btn btn--danger" type="button" id="dlgClear">이 칸 비우기</button>
-      <button class="btn btn--mark" type="button" id="dlgMark"></button>
       <button class="btn" type="button" id="dlgClose">닫기</button>
     </div>
   </div>
@@ -321,7 +320,7 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
 
   /* ---------- 계산 ---------- */
   var LAST = "12:40";   /* 마지막 상담 12:40~13:00 */
-  function norm(s) { s.slots = s.slots.filter(function (x) { return x <= LAST; }); s.baseEnd = s.slots.length; s.marks = s.marks || {}; return s; }
+  function norm(s) { s.slots = s.slots.filter(function (x) { return x <= LAST; }); s.baseEnd = s.slots.length; s.marks = {}; return s; }   /* 라이브 화면에는 노란색(조정 중) 표시를 쓰지 않음 */
   var TORG = {}; (window.TECHS || []).forEach(function (t) { TORG[t.id] = /KIST/i.test(t.org) ? "KIST" : /전북대/.test(t.org) ? "전북대" : ""; });
   function affil(a) { return TORG[a.techId] || ""; }
   function byId() { var m = {}; state.apps.forEach(function (a) { m[a.id] = a; }); return m; }
@@ -528,8 +527,6 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
       (done.length ? '<p class="grp">이미 배정됨 ' + done.length + "건 (고르면 이 칸으로 옮김)</p>" + done.map(item).join("") : "") +
       (!list.length ? '<p class="grp">찾는 신청이 없습니다.</p>' : "");
     $("dlgClear").hidden = !cur;
-    $("dlgMark").hidden = !cur;
-    $("dlgMark").textContent = state.marks[current] ? "확정 (노란색 해제)" : "조정 중 (노란색 표시)";
   }
   function openCell(k) {
     current = k;
@@ -561,10 +558,6 @@ body.tv { display: flex; flex-direction: column; height: 100vh; overflow: hidden
   $("dlgClear").addEventListener("click", function () {
     var p = current.split("|"); $("dlg").close();
     send({ action: "tt-set", slot: p[0], table: p[1], appId: "" });
-  });
-  $("dlgMark").addEventListener("click", function () {
-    var p = current.split("|"), on = !state.marks[current]; $("dlg").close();
-    send({ action: "tt-mark", slot: p[0], table: p[1], pending: on });
   });
   $("dlgClose").addEventListener("click", function () { $("dlg").close(); });
   $("dlg").addEventListener("close", function () { current = null; });
