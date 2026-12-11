@@ -3,6 +3,10 @@
 
   var SITE = window.SITE || {};
   var TECHS = (window.TECHS || []).slice();
+  /* 접수 마감 후: '상담 신청 마감'(full)으로 빠져 있던 기술도 상담 진행 기술이므로 위 분야 구역으로 되돌림 */
+  var CLOSED_AT = Date.parse(SITE.deadline || "");
+  if (/[?&]closed\b/.test(location.search) || (!isNaN(CLOSED_AT) && Date.now() >= CLOSED_AT))
+    TECHS = TECHS.map(function (t) { if (!t.inquiry) return t; var c = {}; for (var k in t) c[k] = t[k]; c.inquiry = false; return c; });
   var CAT = { carbon: "탄소복합소재", battery: "이차전지" };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -62,7 +66,10 @@
       "</button>";
     (t.inquiry ? $("othersGrid") : zoneList[z]).appendChild(li);
   });
-  $("othersCount").textContent = TECHS.filter(function (t) { return t.inquiry; }).length;
+  var nOther = TECHS.filter(function (t) { return t.inquiry; }).length;
+  $("othersCount").textContent = nOther;
+  document.querySelector(".others").hidden = !nOther;   /* 마감 후엔 전부 위로 올라가 아래 구역 없음 */
+  document.querySelector(".others").style.setProperty("--orows", Math.max(1, Math.ceil(nOther / 8)));   /* 아래 구역 줄 수 (8개씩) */
 
   var counts = { all: TECHS.length, carbon: 0, battery: 0 };
   TECHS.forEach(function (t) { counts[t.category === "battery" ? "battery" : "carbon"]++; });
@@ -89,7 +96,7 @@
       return;
     }
     var total = visible.reduce(function (a, z) { return a + n[z]; }, 0);
-    var rows = total <= 8 ? 1 : total <= 12 ? 2 : 3;
+    var rows = total <= 8 ? 1 : total <= 16 ? 2 : 3;
     var gs = getComputedStyle($("zoneRow"));
     var gap = parseFloat(getComputedStyle(zoneList[visible[0]]).columnGap) || 0;
     var zoneGap = parseFloat(gs.columnGap) || 0;
@@ -102,6 +109,7 @@
     }
     calc();
     while (rows < 5 && cw < MIN_CARD_W) { rows++; calc(); }
+    $("zoneRow").style.setProperty("--zrows", rows);   /* 줄 수만큼 구역 최소 높이 확보 */
     grid.style.setProperty("--rows", rows);
     visible.forEach(function (z, i) {
       zoneList[z].style.setProperty("--cols", cols[z]);
@@ -626,7 +634,6 @@
   var forceClosed = /[?&]closed\b/.test(location.search);   /* ?closed 로 마감 화면 미리보기 */
   function isClosed() { return forceClosed || (!isNaN(deadline) && Date.now() >= deadline); }
 
-  $("closedDeadline").textContent = SITE.deadlineLabel || "";
   $("closedPhone").textContent = SITE.contactPhone || "";
   $("closedCall").href = "tel:" + String(SITE.contactPhone || "").replace(/[^0-9+]/g, "");
 
@@ -660,12 +667,11 @@
 
   function openClosed() {
     fillClosed(closedText.title, closedText.desc, closedText.sub, SITE.contactPhone || "");
-    $("closedDeadline").textContent = SITE.deadlineLabel || "";
     if (typeof closedModal.showModal === "function") closedModal.showModal(); else closedModal.setAttribute("open", "");
     if (modal.open && applyMode === "tech") setView("viewer");
   }
   if (isClosed()) {   /* 마감 후 신청 버튼 문구 */
-    $("applyBtnLabel").textContent = "사전 신청 마감";
+    $("applyBtnLabel").textContent = "접수 마감";
     $("btnApplyAny").classList.add("is-closed");
   }
   $("btnClosedOk").addEventListener("click", function () { closedModal.close(); });

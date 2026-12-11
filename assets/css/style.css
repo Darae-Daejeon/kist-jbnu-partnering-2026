@@ -562,10 +562,10 @@ body.is-locked { overflow: hidden; }
 .others__grid > li[hidden] { display: none; }
 @media (min-width: 1024px) and (min-height: 620px) {
   .techs { flex: 1; min-height: 0; padding-top: var(--zone-pad); }
-  .techs .zones { flex: 1.25 1 0; min-height: 290px; padding-top: 0; }   /* 위 카드는 최소 약 250px 높이 */
+  .techs .zones { flex: 1.25 1 0; min-height: calc(var(--zrows, 1) * 190px + 100px); padding-top: 0; }   /* 위 카드는 최소 약 250px 높이 */
   body { height: auto; min-height: 100dvh; overflow-y: auto; }        /* 화면이 낮아 다 못 들어가면 그때만 아래로 스크롤 */
-  .others { flex: 1 1 0; min-height: calc(30px + 2 * 112px + var(--gap)); }   /* 아래 카드는 최소 112px 높이 확보 (화면이 낮으면 위 카드가 대신 줄어듦) */
-  .others__grid { flex: 1; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .others { flex: calc(var(--orows, 2) * .5) 1 0; min-height: calc(30px + var(--orows, 2) * 112px + (var(--orows, 2) - 1) * var(--gap)); }   /* 아래 카드는 최소 112px 높이 확보 (화면이 낮으면 위 카드가 대신 줄어듦) */
+  .others__grid { flex: 1; min-height: 0; grid-template-rows: repeat(var(--orows, 2), minmax(0, 1fr)); }
   .others__grid > li { min-height: 0; }
 }
 @media (max-width: 1023.98px), (max-height: 619.98px) { .others__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
